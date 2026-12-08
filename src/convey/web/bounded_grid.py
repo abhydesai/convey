@@ -57,7 +57,10 @@ def check_cells_inside(cells: AbstractSet[Cell], width: int, height: int) -> Non
 
 
 def next_generation(cells: AbstractSet[Cell], width: int, height: int) -> Generation:
-    """Return the generation after `cells` on the grid, dropping the cells born outside."""
+    """Return the generation after `cells` on the grid, dropping the cells born outside.
+
+    The cells given must lie inside the grid, as `check_cells_inside` makes sure.
+    """
     after = step(cells)
     inside = frozenset((x, y) for x, y in after if 0 <= x < width and 0 <= y < height)
     return Generation(inside, len(inside) < len(after))
