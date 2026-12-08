@@ -1,7 +1,7 @@
 // The patterns palette in a browser: placing a pattern by dragging it onto the grid or
 // by picking it and clicking a cell, all of its cells or none (rule 12).
 import { expect, test } from "@playwright/test";
-import { cellPoint, clickCell, shownCells } from "./helpers.js";
+import { cellPoint, clickCell, shownCells } from "./canvas-cells.js";
 
 /** Return the point inside the grid's canvas at the centre of the cell at x, y. */
 async function cellInGrid(page, x, y) {

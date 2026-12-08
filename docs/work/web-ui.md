@@ -282,5 +282,5 @@ canvas and the page's functions, so its Vitest tests use fake elements), with
 `placePattern` in `grid-state.js` and `drawOutline` in `grid-canvas.js`. A picked
 pattern is unpicked once it is placed, stays picked when it does not fit, and Escape or
 a second click on it unpicks it. The e2e helpers that read the canvas are in
-`tests/e2e/helpers.js`; since "Gosper glider gun" starts with "Go", tests find the Go
+`tests/e2e/canvas-cells.js`; since "Gosper glider gun" starts with "Go", tests find the Go
 button and the Glider by exact name.

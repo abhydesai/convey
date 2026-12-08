@@ -1,6 +1,6 @@
 // The page's run controls in a browser: Go to N, Pause, Reset, Clear, and the N input.
 import { expect, test } from "@playwright/test";
-import { cellPoint, clickCell, shownCells } from "./helpers.js";
+import { cellPoint, clickCell, shownCells } from "./canvas-cells.js";
 
 /** Set a setting's input and confirm it, as a person does with Enter. */
 async function setInput(page, id, value) {
@@ -78,6 +78,19 @@ test("N lowered to the generation shown while Step is out drops the answer", asy
     [5, 5],
     [5, 6],
   ]);
+});
+
+test("N raised while Step is out keeps the answer", async ({ page }) => {
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  const held = [];
+  await page.route("**/api/next-generation", (route) => held.push(route));
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect.poll(() => held.length).toBe(1);
+  await setInput(page, "generations", "5");
+  await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
+  await expect(page.locator("#generation-counter")).toHaveText("2 of 5");
+  expect(await shownCells(page)).toEqual([[7, 3]]);
 });
 
 test("a Step that fails after N was lowered to the generation shown says so", async ({
