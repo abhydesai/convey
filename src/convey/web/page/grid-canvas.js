@@ -26,8 +26,11 @@ export function cellAt(fit, px, py) {
 
 // Return every cell the straight line between two cells' centres passes through,
 // both ends included, as a path in which each cell shares a side with the one before.
-// Where the line passes exactly through a corner, the cell below or above it is taken.
+// Where the line passes exactly through a corner, the path crosses the y border first,
+// walking from the end with the smaller x (then smaller y), so a drag and its reverse
+// cover the same cells.
 export function cellsOnLine([x0, y0], [x1, y1]) {
+  if (x1 < x0 || (x1 === x0 && y1 < y0)) return cellsOnLine([x1, y1], [x0, y0]).reverse();
   const dx = Math.abs(x1 - x0);
   const dy = Math.abs(y1 - y0);
   const sx = Math.sign(x1 - x0);

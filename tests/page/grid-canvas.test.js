@@ -85,6 +85,7 @@ describe("grid canvas", () => {
       const dx = Math.abs(to[0] - from[0]);
       const dy = Math.abs(to[1] - from[1]);
       expect(line).toHaveLength(dx + dy + 1);
+      expect(cellsOnLine(to, from)).toEqual([...line].reverse());
       for (let j = 1; j < line.length; j++) {
         const apart =
           Math.abs(line[j][0] - line[j - 1][0]) + Math.abs(line[j][1] - line[j - 1][1]);
