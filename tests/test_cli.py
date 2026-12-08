@@ -131,3 +131,23 @@ def test_one_generation_of_the_spec_sample_gives_the_spec_output(
 ) -> None:
     monkeypatch.setattr("sys.stdin", io.StringIO(SAMPLE_INPUT))
     assert run_command(["--generations", "1"], capsys) == (0, SAMPLE_OUTPUT, "")
+
+
+SAMPLE_PICTURES = """\
+group 1 of 2: 3 by 3, top-left (1, 0)
+#..
+.##
+##.
+
+group 2 of 2: 2 by 2, top-left (3000000000000, 3000000000000)
+##
+##
+"""
+
+
+def test_one_generation_of_the_spec_sample_with_render_gives_the_spec_pictures(
+    monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(SAMPLE_INPUT))
+    result = run_command(["--generations", "1", "--render"], capsys)
+    assert result == (0, SAMPLE_PICTURES, "")

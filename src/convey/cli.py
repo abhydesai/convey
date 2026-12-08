@@ -6,6 +6,7 @@ from collections.abc import Sequence
 
 from convey.cell_text import CellTextError, format_cells, read_cells
 from convey.life import Cell, run
+from convey.render import render_groups
 
 ERROR_EXIT_CODE = 2
 
@@ -41,6 +42,11 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="how many generations to run",
     )
+    parser.add_argument(
+        "--render",
+        action="store_true",
+        help="print text pictures of groups of nearby cells instead of the list",
+    )
     return parser
 
 
@@ -68,5 +74,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (CellTextError, OSError) as error:
         print(f"convey: {error}", file=sys.stderr)
         return ERROR_EXIT_CODE
-    sys.stdout.write(format_cells(run(cells, args.generations)))
+    last = run(cells, args.generations)
+    sys.stdout.write(render_groups(last) if args.render else format_cells(last))
     return 0
