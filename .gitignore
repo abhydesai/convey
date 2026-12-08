@@ -1,0 +1,20 @@
+panels/
+briefs/
+
+# The findings file of ai-code-review, and the reviewers' answers it saves beside it.
+ai-code-review-findings.json
+ai-code-review-findings.answers/
+
+# The local keys file.
+.env
+
+# Local planning records and the agent's own folder.
+planning/
+.claude/
+
+# Python.
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
