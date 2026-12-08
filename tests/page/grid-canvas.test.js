@@ -4,6 +4,7 @@ import {
   cellAt,
   cellsOnLine,
   drawGrid,
+  drawOutline,
   fitGrid,
 } from "../../src/convey/web/page/grid-canvas.js";
 
@@ -130,5 +131,26 @@ describe("grid canvas", () => {
       ["fill", 30, 40, 10, 10],
     ]);
     expect(calls.some((call) => call[0] === "stroke")).toBe(true);
+  });
+
+  it("an outline is solid where the pattern fits and dashed where it does not", () => {
+    const dashes = [];
+    const squares = [];
+    const context = {
+      strokeStyle: "",
+      lineWidth: 0,
+      setTransform: () => {},
+      setLineDash: (dash) => dashes.push(dash),
+      strokeRect: (...args) => squares.push([context.strokeStyle, ...args]),
+    };
+    const fit = fitGrid(10, 10, 100, 100);
+    const colors = { fits: "blue", misfits: "red" };
+    drawOutline(context, fit, [[1, 2]], true, colors, 1);
+    drawOutline(context, fit, [[1, 2]], false, colors, 1);
+    expect(squares).toEqual([
+      ["blue", 11, 21, 8, 8],
+      ["red", 11, 21, 8, 8],
+    ]);
+    expect(dashes).toEqual([[], [], [3.3333333333333335], []]);
   });
 });

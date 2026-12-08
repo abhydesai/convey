@@ -50,13 +50,13 @@ cell that fits. There is no zooming or panning.
 - **Drawing.** A click switches a cell between alive and dead. A drag paints every cell
   it passes over with the state the first cell was switched to. "Clear" empties the
   grid.
-- **Patterns.** A palette beside the grid lists the patterns in the table below.
-  Dragging one onto the grid and dropping it places the pattern with its top-left
-  corner at the cell under the pointer. Picking one and then clicking the grid does
-  the same. In both, an outline of the pattern's cells follows the pointer, snapped to
-  the grid. A pattern that would put any cell outside the grid is not placed, and its
-  outline shows that it does not fit. Placing adds cells and removes none. A placed
-  pattern is ordinary alive cells and cannot be picked up again.
+- **Patterns.** A palette beside the grid lists the patterns in the table below. Dragging
+  one onto the grid and dropping it places the pattern with its top-left corner at the
+  cell under the pointer. Picking one and then clicking the grid does the same, once;
+  Escape or a second click on it unpicks it. In both, an outline of the pattern's cells
+  follows the pointer, snapped to the grid. A pattern that would put any cell outside the
+  grid is not placed, and its outline shows that it does not fit. Placing adds cells and
+  removes none. A placed pattern is ordinary alive cells and cannot be picked up again.
 - **Starting cells.** Any edit (a click, a drag, a placed pattern, a load, a resize,
   Clear) makes the cells shown the starting cells at generation 0. Edits are disabled
   while a run is going.
@@ -230,7 +230,7 @@ The documents change in the step that changes the behaviour they describe.
 - [x] 3.2 `run-loop.js`: Go, Pause, the N and speed inputs, Reset and Clear. Proof:
       rule 11 in Vitest with a fake clock and a fake server; in Playwright, Go stops at
       N.
-- [ ] 3.3 The patterns palette, placed by dragging or clicking. Proof: in Playwright, a
+- [x] 3.3 The patterns palette, placed by dragging or clicking. Proof: in Playwright, a
       dragged glider adds its five cells at the drop cell, and a drop over the edge
       adds none.
 - [ ] 3.4 Cells text and the edge notice. Proof: in Playwright, load a glider, Go to
@@ -259,22 +259,28 @@ tests in `tests/e2e/`, and the page's files in `src/convey/web/page/`. Step 2.1 
 `answer_...` function per route, `POST_ANSWERS` mapping the POST paths to them, and
 every refusal raised as a ValueError for the server to answer with 400. Step 2.3 added
 `server.py` and the `convey-web` command, with a placeholder `page/index.html`; the
-server serves only files directly in `page/`, by exact name. Step 3.1 went in three
-pull requests. Part 1 (PR 11) added `grid-state.js` (cells as "x,y" strings in a Set;
-each change gets a new `version`) and `grid-canvas.js` (`fitGrid`, `cellAt`,
-`cellsOnLine`, `drawGrid`), with their Vitest tests, and removed Vitest's
-`passWithNoTests`. Part 2 (PR 12) took PR 11's review points: a drag's line
-(`cellsOnLine`) covers every cell it crosses, the same both ways, and `paintCells`
-paints a drag's cells at once. Part 3 added the page
-(`index.html`, `page.css`, `life-server.js`, `main.js`) with the size inputs, drawing,
-the counters and Step, the Playwright tests in `tests/e2e/grid-page.spec.js`, and
-removed Playwright's `--pass-with-no-tests`. Playwright starts the server itself on port
-8731 (`playwright.config.js`), with no browser opened; its tests read the alive cells
-from the canvas's pixels. `main.js` is left out of Vitest's coverage, since Playwright
-covers it. The look: light mode is ink (#1F2F5C) on cool graph paper (#EEF2F5, lines
-#C9D4DD), dark mode a blueprint (#141B24, lines #26323F, cells #9FD0F0); one sans family
-with tabular figures for the counters; the grid sits against one quiet control column,
-below it on narrow screens. Step 3.2 added `run-loop.js` (`createRunLoop`, given the
-page's state, the server, the speed and the clock as functions, so its Vitest tests use
-fakes), Go, Pause, Reset, Clear and the N and speed inputs. Reset and Clear stop a run;
-the size inputs and drawing are disabled while one goes.
+server serves only files directly in `page/`, by exact name. Step 3.1 went in three pull
+requests. Part 1 (PR 11) added `grid-state.js` (cells as "x,y" strings in a Set; each
+change gets a new `version`) and `grid-canvas.js` (`fitGrid`, `cellAt`, `cellsOnLine`,
+`drawGrid`), with their Vitest tests, and removed Vitest's `passWithNoTests`. Part 2 (PR
+12) took PR 11's review points: a drag's line (`cellsOnLine`) covers every cell it
+crosses, the same both ways, and `paintCells` paints a drag's cells at once. Part 3
+added the page (`index.html`, `page.css`, `life-server.js`, `main.js`) with the size
+inputs, drawing, the counters and Step, the Playwright tests in
+`tests/e2e/grid-page.spec.js`, and removed Playwright's `--pass-with-no-tests`.
+Playwright starts the server itself on port 8731 (`playwright.config.js`), with no
+browser opened; its tests read the alive cells from the canvas's pixels. `main.js` is
+left out of Vitest's coverage, since Playwright covers it. The look: light mode is ink
+(#1F2F5C) on cool graph paper (#EEF2F5, lines #C9D4DD), dark mode a blueprint (#141B24,
+lines #26323F, cells #9FD0F0); one sans family with tabular figures for the counters;
+the grid sits against one quiet control column, below it on narrow screens. Step 3.2
+added `run-loop.js` (`createRunLoop`, given the page's state, the server, the speed and
+the clock as functions, so its Vitest tests use fakes), Go, Pause, Reset, Clear and the
+N and speed inputs. Reset and Clear stop a run; the size inputs and drawing are disabled
+while one goes. Step 3.3 added `pattern-palette.js` (`createPalette`, given the grid's
+canvas and the page's functions, so its Vitest tests use fake elements), with
+`placePattern` in `grid-state.js` and `drawOutline` in `grid-canvas.js`. A picked
+pattern is unpicked once it is placed, stays picked when it does not fit, and Escape or
+a second click on it unpicks it. The e2e helpers that read the canvas are in
+`tests/e2e/helpers.js`; since "Gosper glider gun" starts with "Go", tests find the Go
+button and the Glider by exact name.
