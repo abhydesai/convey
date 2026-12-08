@@ -48,8 +48,8 @@ def check_size(width: int, height: int) -> None:
 
 
 def check_cells_inside(cells: AbstractSet[Cell], width: int, height: int) -> None:
-    """Raise ValueError naming a cell that lies outside the grid of the given size."""
-    for x, y in sorted(cells):
+    """Raise ValueError naming one cell that lies outside the grid of the given size."""
+    for x, y in cells:
         if not (0 <= x < width and 0 <= y < height):
             raise ValueError(
                 f"The cell ({x}, {y}) is outside the grid of {width} by {height} cells."

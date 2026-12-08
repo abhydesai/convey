@@ -5,7 +5,7 @@ from dataclasses import astuple
 
 import pytest
 
-from convey.life import Cell, run
+from convey.life import Cell, run, step
 from convey.web.bounded_grid import (
     LIMITS,
     check_cells_inside,
@@ -59,8 +59,10 @@ def test_without_a_dropped_birth_k_generations_equal_the_command_rules() -> None
         k = rng.randint(1, 12)
         cells, dropped = start, False
         for _ in range(k):
+            expected_drop = any(not (0 <= x < 14 and 0 <= y < 14) for x, y in step(cells))
             generation = next_generation(cells, 14, 14)
-            cells, dropped = generation.cells, dropped or generation.born_outside
+            assert generation.born_outside == expected_drop
+            cells, dropped = generation.cells, dropped or expected_drop
         if not dropped:
             compared += 1
             assert cells == run(start, k)

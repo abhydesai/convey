@@ -64,6 +64,7 @@ def test_the_gosper_gun_after_30_generations_is_itself_plus_one_glider() -> None
 def test_the_cells_of_the_small_patterns_match_the_spec() -> None:
     assert PATTERNS["Block"] == {(0, 0), (1, 0), (0, 1), (1, 1)}
     assert PATTERNS["Blinker"] == {(0, 0), (1, 0), (2, 0)}
+    assert PATTERNS["Glider"] == {(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)}
     assert PATTERNS["R-pentomino"] == {(1, 0), (2, 0), (0, 1), (1, 1), (1, 2)}
     diehard = {(6, 0), (0, 1), (1, 1), (1, 2), (5, 2), (6, 2), (7, 2)}
     assert PATTERNS["Diehard"] == diehard
