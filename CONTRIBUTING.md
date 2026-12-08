@@ -19,8 +19,8 @@ welcome, and an answer may take a while.
   before a change and what to update with it. The file is written for coding agents,
   and these two sections hold for people too.
 - Set up with `uv sync`, `npm install`, `npx playwright install chromium` and
-  `uv run lefthook install`, which adds the pre-commit hook. It needs Node 24 or later
-  and gitleaks.
+  `uv run lefthook install`, which adds the pre-commit hook. It needs Node 24, or 26
+  or later, and gitleaks.
 - Run `npm run check` and fix what it finds, without weakening a rule. The other
   steps under "Before the merge" in `AGENTS.md` are the maintainer's.
 - Before the merge the maintainer reviews the change with `ai-code-review`, as
