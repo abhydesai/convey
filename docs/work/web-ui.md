@@ -213,7 +213,7 @@ The documents change in the step that changes the behaviour they describe.
 
 **Stage 2: the server**
 
-- [ ] 2.1 `bounded_grid.py` and `patterns.py`. Proof: rules 1, 2, 5 and the pattern
+- [x] 2.1 `bounded_grid.py` and `patterns.py`. Proof: rules 1, 2, 5 and the pattern
       half of rule 12.
 - [ ] 2.2 `json_api.py`. Proof: rules 4 and 5 on plain dictionaries, with no server.
 - [ ] 2.3 `server.py`, the `convey-web` command and the packaging of `page/`, with a
@@ -253,5 +253,6 @@ None.
 ## Notes for the next session
 
 Step 1.1 set up the page's checks: the Vitest tests go in `tests/page/`, the Playwright
-tests in `tests/e2e/`, and the page's files in `src/convey/web/page/`. Both test runners
-pass while they have no tests. Step 2.1 is next.
+tests in `tests/e2e/`, and the page's files in `src/convey/web/page/`. Step 2.1 added
+`bounded_grid.py` (`LIMITS`, `check_size`, `check_cells_inside`, `next_generation`) and
+`patterns.py` (`PATTERNS`, in palette order). Step 2.2 is next.
