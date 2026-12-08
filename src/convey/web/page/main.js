@@ -107,8 +107,10 @@ function show(next) {
   const running = loop.isRunning();
   const atEnd = state.generation >= state.generations;
   buttons.go.textContent = running ? "Pause" : "Go";
-  buttons.go.disabled = !running && (stepping || atEnd);
-  buttons.step.disabled = running || stepping || atEnd;
+  // A paused run's request still out holds Go and Step until it is answered.
+  const busy = stepping || loop.isWaiting();
+  buttons.go.disabled = !running && (busy || atEnd);
+  buttons.step.disabled = running || busy || atEnd;
   buttons.reset.disabled = false;
   buttons.clear.disabled = false;
   // Edits are disabled while a run is going.
@@ -226,6 +228,7 @@ function goOrPause() {
   message.textContent = "";
   if (loop.isRunning()) loop.pause();
   else loop.go();
+  show(state);
 }
 
 /** Stop a run, if one is going, and show the state that `change` makes. */

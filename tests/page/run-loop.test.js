@@ -78,7 +78,7 @@ async function answerAll(page) {
 }
 
 describe("run loop", () => {
-  it("from generation g below N, Go sends exactly N minus g requests and stops at N", async () => {
+  it("from g below N, Go sends exactly N minus g requests and stops at N", async () => {
     const page = fakePage(3, 10);
     const loop = createRunLoop(page);
     loop.go();
@@ -106,7 +106,7 @@ describe("run loop", () => {
     expect(page.stops).toEqual([undefined]);
   });
 
-  it("an answer that arrives after Pause changes nothing and no request follows", async () => {
+  it("an answer after Pause changes nothing and no request follows", async () => {
     const page = fakePage(0, 10);
     const loop = createRunLoop(page);
     loop.go();
@@ -120,7 +120,7 @@ describe("run loop", () => {
     expect(page.stops).toEqual([undefined]);
   });
 
-  it("an answer that arrives after an edit changes nothing and ends the run", async () => {
+  it("an answer after an edit changes nothing and ends the run", async () => {
     const page = fakePage(0, 10);
     const loop = createRunLoop(page);
     loop.go();
@@ -151,7 +151,7 @@ describe("run loop", () => {
     expect(page.current().generation).toBe(3);
   });
 
-  it("a failed request stops the run at the last generation shown and says why", async () => {
+  it("a failed request stops the run at the generation shown and says why", async () => {
     const page = fakePage(0, 10);
     const loop = createRunLoop(page);
     loop.go();
@@ -162,6 +162,33 @@ describe("run loop", () => {
     await settle();
     expect(page.current().generation).toBe(1);
     expect(page.stops.map((error) => error?.message)).toEqual(["The server stopped."]);
+    expect(loop.isRunning()).toBe(false);
+  });
+
+  it("Go after Pause waits for the paused run's request to be answered", async () => {
+    const page = fakePage(0, 3);
+    const loop = createRunLoop(page);
+    loop.go();
+    await settle();
+    loop.pause();
+    await loop.go();
+    expect(page.requests).toHaveLength(1);
+    expect(loop.isWaiting()).toBe(true);
+    page.requests[0].answer({ cells: [[2, 2]], born_outside: false });
+    await settle();
+    expect(loop.isWaiting()).toBe(false);
+    expect(page.current().generation).toBe(0);
+  });
+
+  it("a failure for cells edited since the request is not reported", async () => {
+    const page = fakePage(0, 10);
+    const loop = createRunLoop(page);
+    loop.go();
+    await settle();
+    page.edit((state) => toggleCell(state, 5, 5));
+    page.requests[0].fail(new Error("The server stopped."));
+    await settle();
+    expect(page.stops).toEqual([undefined]);
     expect(loop.isRunning()).toBe(false);
   });
 

@@ -33,13 +33,31 @@ test("Go runs to generation N and stops there", async ({ page }) => {
 test("Pause stops the run, and Reset returns to the starting cells", async ({ page }) => {
   await setInput(page, "speed", "2");
   await page.getByRole("button", { name: "Go" }).click();
-  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  await expect(page.locator("#generation-counter")).not.toHaveText("0 of 100");
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("button", { name: "Go" })).toBeEnabled();
   const paused = await page.locator("#generation-counter").textContent();
   await page.waitForTimeout(700);
   await expect(page.locator("#generation-counter")).toHaveText(paused ?? "");
   await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
+  await expect(page.locator("#alive-counter")).toHaveText("3");
+});
+
+test("Go shows Pause at once, and an answer after Reset changes nothing", async ({
+  page,
+}) => {
+  // The request is held here until Reset has been clicked.
+  const held = [];
+  await page.route("**/api/next-generation", (route) => held.push(route));
+  await page.getByRole("button", { name: "Go" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.locator("#width")).toBeDisabled();
+  await expect.poll(() => held.length).toBe(1);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByRole("button", { name: "Go" })).toBeDisabled();
+  await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
+  await expect(page.getByRole("button", { name: "Go" })).toBeEnabled();
   await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
   await expect(page.locator("#alive-counter")).toHaveText("3");
 });

@@ -11,6 +11,9 @@ import { applyGeneration, cellList } from "./grid-state.js";
 // Create the run loop with the functions above.
 export function createRunLoop(page) {
   let running = false;
+  // Whether a request is out, perhaps one of a paused run whose answer will be dropped.
+  // No new request goes out until it is answered.
+  let waiting = false;
   // Each run gets a number; an answer for an earlier run, after Pause, is dropped.
   let run = 0;
 
@@ -23,19 +26,28 @@ export function createRunLoop(page) {
 
   /** Run from the generation shown until generation N, a pause or a failure. */
   async function go() {
-    if (running) return;
+    if (running || waiting) return;
     running = true;
     run += 1;
     const id = run;
+    let sent = page.current();
+    // A failed request (a refusal, a server that stopped) ends the run; this covers the
+    // normal failures, not an adversarial setting.
     try {
       while (id === run) {
-        const sent = page.current();
+        sent = page.current();
         if (sent.generation >= sent.generations) break;
         const started = page.now();
-        const answer = await page.fetchNext(sent.width, sent.height, cellList(sent));
+        waiting = true;
+        const answer = await page
+          .fetchNext(sent.width, sent.height, cellList(sent))
+          .finally(() => (waiting = false));
         // After a pause, or an edit that changed the cells, the answer changes nothing;
         // an edit also ends the run.
-        if (id !== run) return;
+        if (id !== run) {
+          page.show(page.current());
+          return;
+        }
         if (page.current().version !== sent.version) break;
         page.show(applyGeneration(sent, answer.cells, answer.born_outside));
         // A server slower than the speed sets the pace; then no wait is added.
@@ -44,7 +56,9 @@ export function createRunLoop(page) {
       }
       finish(id);
     } catch (error) {
-      finish(id, error);
+      // A failure for cells edited since the request is not reported, as with Step.
+      finish(id, page.current().version === sent.version ? error : undefined);
+      if (id !== run) page.show(page.current());
     }
   }
 
@@ -56,5 +70,5 @@ export function createRunLoop(page) {
     page.stopped();
   }
 
-  return { go, pause, isRunning: () => running };
+  return { go, pause, isRunning: () => running, isWaiting: () => waiting };
 }
