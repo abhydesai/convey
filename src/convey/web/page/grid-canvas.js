@@ -81,3 +81,23 @@ export function drawGrid(context, fit, cells, colors, pixelRatio) {
     context.fillRect(x * size, y * size, size, size);
   }
 }
+
+// Draw the outline of a pattern's [x, y] cells over the grid: solid in the `fits`
+// colour when the pattern fits, and dashed in the `misfits` colour when it does not.
+export function drawOutline(context, fit, cells, fits, colors, pixelRatio) {
+  const size = fit.cellSize;
+  const width = Math.max(1, size / 5);
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.strokeStyle = fits ? colors.fits : colors.misfits;
+  context.lineWidth = width;
+  context.setLineDash(fits ? [] : [Math.max(2, size / 3)]);
+  for (const [x, y] of cells) {
+    context.strokeRect(
+      x * size + width / 2,
+      y * size + width / 2,
+      size - width,
+      size - width,
+    );
+  }
+  context.setLineDash([]);
+}

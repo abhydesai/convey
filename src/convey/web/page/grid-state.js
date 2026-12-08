@@ -68,6 +68,27 @@ export function replaceCells(state, pairs) {
   return edited(state, new Set(pairs.map(([x, y]) => cellKey(x, y))));
 }
 
+// Return a pattern's [x, y] cells moved so its top-left corner is at the cell [x, y].
+export function placedCells(pattern, [x, y]) {
+  return pattern.map(([px, py]) => [x + px, y + py]);
+}
+
+// Return whether every one of the [x, y] cells lies inside the grid.
+export function insideGrid(state, pairs) {
+  return pairs.every(([x, y]) => x >= 0 && y >= 0 && x < state.width && y < state.height);
+}
+
+// Add a pattern's cells with its top-left corner at the cell given, removing none. It
+// is an edit even when all of them were alive already. A pattern with any cell outside
+// the grid is not placed, and null is returned.
+export function placePattern(state, pattern, cell) {
+  const pairs = placedCells(pattern, cell);
+  if (!insideGrid(state, pairs)) return null;
+  const cells = new Set(state.cells);
+  for (const [x, y] of pairs) cells.add(cellKey(x, y));
+  return edited(state, cells);
+}
+
 // Change the grid's size; return the new state and how many cells were outside it.
 export function resizeGrid(state, width, height) {
   const kept = cellList(state).filter(([x, y]) => x < width && y < height);

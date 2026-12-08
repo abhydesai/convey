@@ -2,7 +2,7 @@
 // the axe accessibility scan.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { cellPoint, clickCell, shownCells } from "./helpers.js";
+import { cellPoint, clickCell, shownCells } from "./canvas-cells.js";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");

@@ -1,6 +1,6 @@
 // The page's run controls in a browser: Go to N, Pause, Reset, Clear, and the N input.
 import { expect, test } from "@playwright/test";
-import { cellPoint, clickCell, shownCells } from "./helpers.js";
+import { cellPoint, clickCell, shownCells } from "./canvas-cells.js";
 
 /** Set a setting's input and confirm it, as a person does with Enter. */
 async function setInput(page, id, value) {
@@ -10,26 +10,26 @@ async function setInput(page, id, value) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Go" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Go", exact: true })).toBeEnabled();
   for (const x of [4, 5, 6]) await clickCell(page, x, 5);
 });
 
 test("Go runs to generation N and stops there", async ({ page }) => {
   await setInput(page, "generations", "6");
   await setInput(page, "speed", "60");
-  await page.getByRole("button", { name: "Go" }).click();
+  await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.locator("#generation-counter")).toHaveText("6 of 6");
-  await expect(page.getByRole("button", { name: "Go" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Go", exact: true })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Step" })).toBeDisabled();
   await expect(page.locator("#alive-counter")).toHaveText("3");
 });
 
 test("Pause stops the run, and Reset returns to the starting cells", async ({ page }) => {
   await setInput(page, "speed", "2");
-  await page.getByRole("button", { name: "Go" }).click();
+  await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.locator("#generation-counter")).not.toHaveText("0 of 100");
   await page.getByRole("button", { name: "Pause" }).click();
-  await expect(page.getByRole("button", { name: "Go" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Go", exact: true })).toBeEnabled();
   const paused = await page.locator("#generation-counter").textContent();
   await page.waitForTimeout(700);
   await expect(page.locator("#generation-counter")).toHaveText(paused ?? "");
@@ -80,6 +80,19 @@ test("N lowered to the generation shown while Step is out drops the answer", asy
   ]);
 });
 
+test("N raised while Step is out keeps the answer", async ({ page }) => {
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  const held = [];
+  await page.route("**/api/next-generation", (route) => held.push(route));
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect.poll(() => held.length).toBe(1);
+  await setInput(page, "generations", "5");
+  await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
+  await expect(page.locator("#generation-counter")).toHaveText("2 of 5");
+  expect(await shownCells(page)).toEqual([[7, 3]]);
+});
+
 test("a Step that fails after N was lowered to the generation shown says so", async ({
   page,
 }) => {
@@ -101,24 +114,24 @@ test("Go shows Pause at once, and an answer after Reset changes nothing", async 
   // The request is held here until Reset has been clicked.
   const held = [];
   await page.route("**/api/next-generation", (route) => held.push(route));
-  await page.getByRole("button", { name: "Go" }).click();
+  await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(page.locator("#width")).toBeDisabled();
   await expect.poll(() => held.length).toBe(1);
   await page.getByRole("button", { name: "Reset" }).click();
-  await expect(page.getByRole("button", { name: "Go" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Go", exact: true })).toBeDisabled();
   await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
-  await expect(page.getByRole("button", { name: "Go" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Go", exact: true })).toBeEnabled();
   await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
   await expect(page.locator("#alive-counter")).toHaveText("3");
 });
 
 test("Clear during a run stops it and empties the grid", async ({ page }) => {
   await setInput(page, "speed", "2");
-  await page.getByRole("button", { name: "Go" }).click();
+  await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.getByRole("button", { name: "Clear" }).click();
-  await expect(page.getByRole("button", { name: "Go" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Go", exact: true })).toBeVisible();
   await expect(page.locator("#alive-counter")).toHaveText("0");
   await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
 });
@@ -144,7 +157,7 @@ test("a drag started before Go stops painting once the run starts", async ({ pag
   const to = await cellPoint(page, 25, 20);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await page.getByRole("button", { name: "Go" }).focus();
+  await page.getByRole("button", { name: "Go", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.mouse.move(to.x, to.y, { steps: 3 });

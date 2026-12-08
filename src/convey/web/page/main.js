@@ -6,20 +6,24 @@
 // they go wrong (a number out of range, text that is not a number, a server that
 // refused or stopped); this is not an adversarial setting, and they do not try to
 // cover every possible input.
-import { cellAt, cellsOnLine, drawGrid, fitGrid } from "./grid-canvas.js";
+import { cellAt, cellsOnLine, drawGrid, drawOutline, fitGrid } from "./grid-canvas.js";
 import {
   applyGeneration,
   cellKey,
   cellList,
   clearCells,
   createState,
+  insideGrid,
   paintCells,
+  placedCells,
+  placePattern,
   resetToStart,
   resizeGrid,
   setGenerations,
   toggleCell,
 } from "./grid-state.js";
 import { fetchNextGeneration, fetchSetup } from "./life-server.js";
+import { createPalette } from "./pattern-palette.js";
 import { createRunLoop } from "./run-loop.js";
 
 /** Return the element with the id, typed as the caller expects. */
@@ -51,6 +55,9 @@ let state;
 let fit;
 let speed;
 let stepping = false;
+let palette;
+// The cells of the outline of a pattern being placed, or null when there is none.
+let outlined = null;
 const loop = createRunLoop({
   current: () => state,
   show,
@@ -76,7 +83,13 @@ let lastInside = false;
 function colors() {
   const style = getComputedStyle(document.documentElement);
   const read = (name) => style.getPropertyValue(name).trim();
-  return { paper: read("--paper"), line: read("--line"), ink: read("--cell") };
+  return {
+    paper: read("--paper"),
+    line: read("--line"),
+    ink: read("--cell"),
+    fits: read("--focus"),
+    misfits: read("--warning"),
+  };
 }
 
 /** Return what went wrong, from an Error thrown by a request. */
@@ -95,7 +108,30 @@ function draw() {
   canvas.style.height = `${fit.pixelHeight}px`;
   canvas.width = Math.round(fit.pixelWidth * ratio);
   canvas.height = Math.round(fit.pixelHeight * ratio);
-  drawGrid(context, fit, state.cells, colors(), ratio);
+  const shades = colors();
+  drawGrid(context, fit, state.cells, shades, ratio);
+  if (outlined !== null) {
+    drawOutline(context, fit, outlined, insideGrid(state, outlined), shades, ratio);
+  }
+}
+
+/** Show the outline of a pattern with its top-left corner at the cell, or none. */
+function outline(pattern, cell) {
+  const next =
+    pattern === null || cell === null ? null : placedCells(pattern.cells, cell);
+  // The grid is redrawn only when the outline moves to another cell.
+  if (JSON.stringify(next) === JSON.stringify(outlined)) return;
+  outlined = next;
+  draw();
+}
+
+/** Place a pattern at the cell, or say that it does not fit; return whether it did. */
+function place(pattern, cell) {
+  const next = placePattern(state, pattern.cells, cell);
+  const outside = `The ${pattern.name} does not fit there: part of it would be outside.`;
+  message.textContent = next === null ? outside : "";
+  if (next !== null) show(next);
+  return next !== null;
 }
 
 /** Show the state: the grid, the counters and which buttons work. */
@@ -116,6 +152,7 @@ function show(next) {
   // Edits are disabled while a run is going.
   inputs.width.disabled = running;
   inputs.height.disabled = running;
+  palette?.setEnabled(!running);
 }
 
 /** Return the cell under a pointer event, or null when it is outside the grid. */
@@ -127,6 +164,7 @@ function cellUnder(event) {
 function startDrag(event) {
   const cell = cellUnder(event);
   if (cell === null || event.button !== 0 || dragging || loop.isRunning()) return;
+  if (palette.placePicked(cell)) return;
   canvas.setPointerCapture(event.pointerId);
   message.textContent = "";
   const next = toggleCell(state, cell[0], cell[1]);
@@ -253,8 +291,9 @@ function stopAndShow(change) {
 }
 
 async function start() {
+  let patterns;
   try {
-    ({ limits } = await fetchSetup());
+    ({ limits, patterns } = await fetchSetup());
   } catch (error) {
     message.textContent = `The page could not start: ${reason(error)}`;
     return;
@@ -265,6 +304,12 @@ async function start() {
     inputs[name].value = limits[name].start;
   }
   speed = limits.speed.start;
+  palette = createPalette(byId("patterns"), patterns, canvas, {
+    cellUnder,
+    outline,
+    place,
+    editable: () => !loop.isRunning(),
+  });
   inputs.width.addEventListener("change", () => changeSize("width"));
   inputs.height.addEventListener("change", () => changeSize("height"));
   inputs.generations.addEventListener("change", changeGenerations);

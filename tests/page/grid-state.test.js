@@ -7,6 +7,7 @@ import {
   createState,
   paintCell,
   paintCells,
+  placePattern,
   replaceCells,
   resetToStart,
   resizeGrid,
@@ -169,5 +170,48 @@ describe("grid state", () => {
       [1, 5],
       [3, 1],
     ]);
+  });
+
+  it("a pattern that fits adds all its cells at the cell given and removes none", () => {
+    const glider = [
+      [0, 1],
+      [1, 2],
+      [2, 0],
+      [2, 1],
+      [2, 2],
+    ];
+    const before = replaceCells(createState(10, 10, 5), [[0, 0]]);
+    const placed = placePattern(before, glider, [7, 7]);
+    expect(cellList(placed)).toEqual([
+      [0, 0],
+      [7, 8],
+      [8, 9],
+      [9, 7],
+      [9, 8],
+      [9, 9],
+    ]);
+    expect(placed.start).toBe(placed.cells);
+    expect(placed.generation).toBe(0);
+  });
+
+  it("a pattern with any cell outside the grid places none (rule 12)", () => {
+    const before = replaceCells(createState(10, 10, 5), [[0, 0]]);
+    const blinkerPattern = [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+    ];
+    expect(placePattern(before, blinkerPattern, [8, 0])).toBeNull();
+    expect(placePattern(before, blinkerPattern, [7, 9])).not.toBeNull();
+    expect(placePattern(before, blinkerPattern, [0, 10])).toBeNull();
+  });
+
+  it("a pattern placed over cells already alive is still an edit", () => {
+    let state = replaceCells(createState(10, 10, 5), [[2, 2]]);
+    state = applyGeneration(state, [[2, 2]], false);
+    const placed = placePattern(state, [[0, 0]], [2, 2]);
+    expect(placed.generation).toBe(0);
+    expect(placed.start).toBe(placed.cells);
+    expect(cellList(placed)).toEqual([[2, 2]]);
   });
 });
