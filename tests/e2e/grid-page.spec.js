@@ -51,6 +51,8 @@ async function clickCell(page, x, y) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  // Step is enabled once the page has its setup from the server and has drawn the grid.
+  await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
   await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
 });
 
@@ -105,6 +107,7 @@ test("an answer for cells edited since the request is dropped", async ({ page })
   await clickCell(page, 4, 5);
   await page.getByRole("button", { name: "Step" }).click();
   await expect.poll(() => held.length).toBe(1);
+  await expect(page.getByRole("button", { name: "Step" })).toBeDisabled();
   await clickCell(page, 1, 1);
   await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
   await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
