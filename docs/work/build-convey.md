@@ -79,4 +79,5 @@ None.
 
 ## Notes for the next session
 
-Stages 0 and 1 are done. Start at stage 2.
+Stages 0 and 1 are done. Start at stage 2. Private vulnerability reporting was
+turned on after stage 0 merged.
