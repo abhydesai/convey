@@ -22,6 +22,9 @@ def read_cells(lines: Iterable[str]) -> frozenset[Cell]:
     """
     cells: set[Cell] = set()
     for number, line in enumerate(lines, start=1):
+        if number == 1:
+            # Some editors start a UTF-8 file with a byte order mark.
+            line = line.removeprefix("\ufeff")
         if line.strip():
             cells.add(_read_cell(line, number))
     return frozenset(cells)

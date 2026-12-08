@@ -54,9 +54,7 @@ def read_input(file: str | None) -> frozenset[Cell]:
     try:
         if file is None:
             return read_cells(sys.stdin)
-        # utf-8-sig also reads a file that starts with the byte order mark some editors
-        # write.
-        with open(file, encoding="utf-8-sig") as lines:
+        with open(file, encoding="utf-8") as lines:
             return read_cells(lines)
     except UnicodeDecodeError:
         raise OSError(f"{file or 'standard input'}: not text") from None
