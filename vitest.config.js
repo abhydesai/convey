@@ -7,6 +7,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/convey/web/page/**/*.js"],
+      // main.js only connects the controls to the modules; Playwright covers it.
+      exclude: ["src/convey/web/page/main.js"],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },
