@@ -99,17 +99,14 @@ test("Step shows exactly the cells the server answers (rule 3)", async ({ page }
 });
 
 test("an answer for cells edited since the request is dropped", async ({ page }) => {
-  /** @type {(value?: unknown) => void} */
-  let answer = () => {};
-  const answered = new Promise((resolve) => (answer = resolve));
-  await page.route("**/api/next-generation", async (route) => {
-    await answered;
-    await route.fulfill({ json: { cells: [[7, 3]], born_outside: false } });
-  });
+  // The request is held here until the grid has been edited.
+  const held = [];
+  await page.route("**/api/next-generation", (route) => held.push(route));
   await clickCell(page, 4, 5);
   await page.getByRole("button", { name: "Step" }).click();
+  await expect.poll(() => held.length).toBe(1);
   await clickCell(page, 1, 1);
-  answer();
+  await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
   await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
   await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
   expect(await shownCells(page)).toEqual([

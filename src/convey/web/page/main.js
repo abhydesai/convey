@@ -33,10 +33,13 @@ let limits;
 let state;
 let fit;
 let stepping = false;
-// The drag in progress: the state its cells are painted with and the last cell passed,
-// or null for `last` while the pointer is outside the grid.
-/** @type {{ alive: boolean, last: [number, number] | null } | null} */
-let drag = null;
+// The drag in progress: whether one is, the state its cells are painted with, and the
+// last cell it passed, which `lastInside` says is not current while the pointer is
+// outside the grid.
+let dragging = false;
+let dragAlive = false;
+let lastCell = [0, 0];
+let lastInside = false;
 
 /** Return the grid colours from the page's stylesheet, light or dark. */
 function colors() {
@@ -81,27 +84,31 @@ function cellUnder(event) {
 
 function startDrag(event) {
   const cell = cellUnder(event);
-  if (cell === null || event.button !== 0 || drag !== null) return;
+  if (cell === null || event.button !== 0 || dragging) return;
   canvas.setPointerCapture(event.pointerId);
   message.textContent = "";
   const next = toggleCell(state, cell[0], cell[1]);
-  drag = { alive: next.cells.has(cellKey(cell[0], cell[1])), last: cell };
+  [dragging, dragAlive] = [true, next.cells.has(cellKey(cell[0], cell[1]))];
+  [lastCell, lastInside] = [cell, true];
   show(next);
 }
 
 function continueDrag(event) {
-  if (drag === null) return;
+  if (!dragging) return;
   const cell = cellUnder(event);
-  const last = drag.last;
-  drag.last = cell;
-  if (cell === null || (last && cell[0] === last[0] && cell[1] === last[1])) return;
+  if (cell === null) {
+    lastInside = false;
+    return;
+  }
+  if (lastInside && cell[0] === lastCell[0] && cell[1] === lastCell[1]) return;
   // Coming back into the grid, the line starts again at the cell the pointer entered.
-  const passed = last === null ? [cell] : cellsOnLine(last, cell).slice(1);
-  show(paintCells(state, passed, drag.alive));
+  const passed = lastInside ? cellsOnLine(lastCell, cell).slice(1) : [cell];
+  [lastCell, lastInside] = [cell, true];
+  show(paintCells(state, passed, dragAlive));
 }
 
 function endDrag() {
-  drag = null;
+  dragging = false;
 }
 
 /** Ask the server for the next generation; drop the answer if the cells changed. */

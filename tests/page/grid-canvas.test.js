@@ -70,14 +70,27 @@ describe("grid canvas", () => {
       [3, 1],
     ]);
     expect(cellsOnLine([3, 3], [3, 3])).toEqual([[3, 3]]);
+    // A steep line, and a diagonal whose every corner tie crosses the y border first.
+    expect(cellsOnLine([0, 0], [1, 3])).toEqual([
+      [0, 0],
+      [0, 1],
+      [0, 2],
+      [1, 2],
+      [1, 3],
+    ]);
+    expect(cellsOnLine([0, 0], [2, 2])).toEqual([
+      [0, 0],
+      [0, 1],
+      [1, 1],
+      [1, 2],
+      [2, 2],
+    ]);
   });
 
   it("each cell of a drag's line shares a side with the one before", () => {
     const random = seededRandom(7);
     for (let i = 0; i < 200; i++) {
-      /** @type {[number, number]} */
       const from = [Math.floor(random() * 40), Math.floor(random() * 40)];
-      /** @type {[number, number]} */
       const to = [Math.floor(random() * 40), Math.floor(random() * 40)];
       const line = cellsOnLine(from, to);
       expect(line[0]).toEqual(from);

@@ -16,10 +16,7 @@ export function fitGrid(width, height, roomWidth, roomHeight) {
   };
 }
 
-/**
- * Return the [x, y] cell under a point in the canvas's pixels, or null outside it.
- * @returns {[number, number] | null}
- */
+// Return the [x, y] cell under a point in the canvas's pixels, or null outside it.
 export function cellAt(fit, px, py) {
   const x = Math.floor(px / fit.cellSize);
   const y = Math.floor(py / fit.cellSize);
@@ -32,8 +29,10 @@ export function cellAt(fit, px, py) {
 // Where the line passes exactly through a corner, the path crosses the y border first,
 // walking from the end with the smaller x (then smaller y), so a drag and its reverse
 // cover the same cells.
-export function cellsOnLine([x0, y0], [x1, y1]) {
-  if (x1 < x0 || (x1 === x0 && y1 < y0)) return cellsOnLine([x1, y1], [x0, y0]).reverse();
+export function cellsOnLine(from, to) {
+  const [x0, y0] = from;
+  const [x1, y1] = to;
+  if (x1 < x0 || (x1 === x0 && y1 < y0)) return cellsOnLine(to, from).reverse();
   const dx = Math.abs(x1 - x0);
   const dy = Math.abs(y1 - y0);
   const sx = Math.sign(x1 - x0);
