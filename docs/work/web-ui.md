@@ -216,7 +216,7 @@ The documents change in the step that changes the behaviour they describe.
 - [x] 2.1 `bounded_grid.py` and `patterns.py`. Proof: rules 1, 2, 5 and the pattern
       half of rule 12.
 - [x] 2.2 `json_api.py`. Proof: rules 4 and 5 on plain dictionaries, with no server.
-- [ ] 2.3 `server.py`, the `convey-web` command and the packaging of `page/`, with a
+- [x] 2.3 `server.py`, the `convey-web` command and the packaging of `page/`, with a
       placeholder page. Proof: rules 6, 7, 8 and 9 against a server started in the
       test.
 
@@ -257,6 +257,7 @@ tests in `tests/e2e/`, and the page's files in `src/convey/web/page/`. Step 2.1 
 `bounded_grid.py` (`LIMITS`, `check_size`, `check_cells_inside`, `next_generation`) and
 `patterns.py` (`PATTERNS`, in palette order). Step 2.2 added `json_api.py`: an
 `answer_...` function per route, `POST_ANSWERS` mapping the POST paths to them, and
-every refusal raised as a ValueError for the server to answer with 400. Step 2.3 is
-next; its server should answer any ValueError from `json.loads` with 400 too, since
-Python raises a plain ValueError for an integer over 4300 digits.
+every refusal raised as a ValueError for the server to answer with 400. Step 2.3 added
+`server.py` and the `convey-web` command, with a placeholder `page/index.html`; the
+server serves only files directly in `page/`, by exact name. Step 3.1 is next and
+replaces the placeholder.
