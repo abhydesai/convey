@@ -12,9 +12,9 @@ convey [FILE] --generations N [--render]
 
 ## Input
 
-UTF-8 text, one cell per line, written `(x, y)`. Spaces around the numbers and brackets
-are allowed. Blank lines are skipped. A cell listed twice counts once. A UTF-8 byte
-order mark at the start of the input, which some editors write, is skipped.
+One cell per line, written `(x, y)`. Spaces around the numbers and brackets are
+allowed. Blank lines are skipped. A cell listed twice counts once. `FILE` is read as
+UTF-8, and a UTF-8 byte order mark at its start, which some editors write, is skipped.
 
 ## List output
 
