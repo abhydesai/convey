@@ -4,6 +4,8 @@
     "checkJs": true,
     "noEmit": true,
     "strict": true,
+    // The page is plain JavaScript without type comments, so an untyped parameter is
+    // allowed; the rest of strict holds.
     "noImplicitAny": false,
     "target": "es2022",
     "module": "nodenext",

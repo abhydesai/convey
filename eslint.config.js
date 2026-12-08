@@ -3,10 +3,14 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  // Folders that git ignores and tools write.
+  // Folders that git ignores: ESLint does not read .gitignore.
   {
     ignores: [
       ".venv/",
+      ".claude/",
+      "briefs/",
+      "panels/",
+      "planning/",
       "node_modules/",
       "coverage/",
       "playwright-report/",
