@@ -13,6 +13,7 @@ dev = ["lefthook", "pytest", "pytest-cov", "ruff", "ty"]
 
 [project.scripts]
 convey = "convey.cli:main"
+convey-web = "convey.web.server:main"
 
 [build-system]
 requires = ["uv_build>=0.12.6,<0.13"]

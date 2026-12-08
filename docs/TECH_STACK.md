@@ -14,5 +14,6 @@ Update it in the same change that adds or replaces a choice.
   at the edge of the 64-bit range can be computed and then checked against the range.
 - Runtime dependencies: none. The program uses the standard library only: a set, a
   counter and an argument parser.
-- Packaging: `pyproject.toml` with a `convey` command, managed and run with uv.
+- Packaging: `pyproject.toml` with the `convey` and `convey-web` commands, managed and
+  run with uv.
 - Hosting: none. The program runs on the user's machine.
