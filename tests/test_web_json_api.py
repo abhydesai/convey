@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from convey.cell_text import CellTextError, format_cells, read_cells
-from convey.cli import main
+from convey.cli import main, read_input
 from convey.web import json_api
 from convey.web.patterns import PATTERNS
 
@@ -48,16 +48,43 @@ def test_next_generation_reports_a_birth_dropped_at_the_edge() -> None:
         {"width": 10, "height": 10, "cells": [[1, 2, 3]]},
         {"width": 10, "height": 10, "cells": [[1, "2"]]},
         {"width": 10, "height": 10, "cells": {"x": 1}},
+        {"width": 10, "height": 10, "cells": [[True, 0]]},
     ],
 )
 def test_a_body_not_of_the_route_shape_is_refused(body: Any) -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(json_api.BodyShapeError):
         json_api.answer_next_generation(body)
 
 
-def test_a_size_outside_the_limits_is_refused() -> None:
-    with pytest.raises(ValueError, match="width must be from 10 to 500"):
-        json_api.answer_next_generation({"width": 501, "height": 10, "cells": []})
+@pytest.mark.parametrize(
+    ("answer", "body"),
+    [
+        (json_api.answer_read_cells, {"width": 10, "height": 10}),
+        (json_api.answer_read_cells, {"width": 10, "height": 10, "text": "", "x": 1}),
+        (json_api.answer_write_cells, {"cells": [[1]]}),
+        (json_api.answer_write_cells, {"cells": [], "width": 10}),
+    ],
+)
+def test_a_text_request_not_of_its_route_shape_is_refused(answer: Any, body: Any) -> None:
+    with pytest.raises(json_api.BodyShapeError):
+        answer(body)
+
+
+@pytest.mark.parametrize(
+    ("answer", "body", "message"),
+    [
+        (json_api.answer_next_generation, {"width": 501, "height": 10}, "width"),
+        (json_api.answer_next_generation, {"width": 10, "height": 9}, "height"),
+        (json_api.answer_read_cells, {"width": 9, "height": 10}, "width"),
+    ],
+)
+def test_a_size_outside_the_limits_is_refused(
+    answer: Any, body: dict[str, Any], message: str
+) -> None:
+    key = "cells" if answer is json_api.answer_next_generation else "text"
+    body = {**body, key: [] if key == "cells" else ""}
+    with pytest.raises(ValueError, match=f"{message} must be from 10 to 500"):
+        answer(body)
 
 
 def test_a_cell_outside_the_stated_grid_is_refused() -> None:
@@ -65,12 +92,17 @@ def test_a_cell_outside_the_stated_grid_is_refused() -> None:
         json_api.answer_next_generation({"width": 10, "height": 10, "cells": [[10, 0]]})
 
 
-def test_read_cells_gives_what_the_command_reads() -> None:
-    text = "﻿(2, 3)\r\n\n  ( 4 , 5 )  \n(2, 3)\n"
+@pytest.mark.parametrize(
+    "text", ["\ufeff(2, 3)\r\n\n  ( 4 , 5 )  \n(2, 3)\n", "(2, 3)\r\r(4, 5)\r"]
+)
+def test_read_cells_gives_what_the_command_reads_from_a_file(
+    text: str, tmp_path: Path
+) -> None:
+    path = tmp_path / "cells.txt"
+    path.write_bytes(text.encode("utf-8"))
     answer = json_api.answer_read_cells({"width": 10, "height": 10, "text": text})
-    expected = read_cells(io.StringIO(text, newline=None))
     assert answer == {"cells": [[2, 3], [4, 5]]}
-    assert {tuple(cell) for cell in answer["cells"]} == expected
+    assert {tuple(cell) for cell in answer["cells"]} == read_input(str(path))
 
 
 @pytest.mark.parametrize(

@@ -258,4 +258,5 @@ tests in `tests/e2e/`, and the page's files in `src/convey/web/page/`. Step 2.1 
 `patterns.py` (`PATTERNS`, in palette order). Step 2.2 added `json_api.py`: an
 `answer_...` function per route, `POST_ANSWERS` mapping the POST paths to them, and
 every refusal raised as a ValueError for the server to answer with 400. Step 2.3 is
-next.
+next; its server should answer any ValueError from `json.loads` with 400 too, since
+Python raises a plain ValueError for an integer over 4300 digits.
