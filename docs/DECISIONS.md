@@ -57,7 +57,8 @@ built.
 
 - Why: the user's choice when the project started. `ai-code-review` reviews each pull
   request, and a pull request has at most 700 changed lines.
-- Rejected or not built: releases in versions, so there is no `CHANGELOG.md`.
+- Rejected or not built: releases in versions, so there is no `CHANGELOG.md`. The
+  project holds no keys and calls no paid services.
 
 ### 2026-12-08: The repo has all five community files
 

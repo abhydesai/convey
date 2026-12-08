@@ -13,7 +13,8 @@ convey [FILE] --generations N [--render]
 ## Input
 
 One cell per line, written `(x, y)`. Spaces around the numbers and brackets are
-allowed. Blank lines are skipped. A cell listed twice counts once.
+allowed. Blank lines are skipped. A cell listed twice counts once. A byte order mark
+at the start of the input, which some editors write, is skipped.
 
 ## List output
 
