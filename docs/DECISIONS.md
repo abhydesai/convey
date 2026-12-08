@@ -57,8 +57,7 @@ built.
 
 - Why: the user's choice when the project started. `ai-code-review` reviews each pull
   request, and a pull request has at most 700 changed lines.
-- Rejected or not built: releases in versions, so there is no `CHANGELOG.md`. The
-  project holds no keys and calls no paid services.
+- Rejected or not built: releases in versions, so there is no `CHANGELOG.md`.
 
 ### 2026-12-08: The repo has all five community files
 
@@ -66,3 +65,10 @@ built.
   guide, the security policy, the issue forms and the pull request template came from
   agent-repo-template version 2026-12-06.1.
 - Rejected or not built: none was declined.
+
+### 2026-12-08: The convey command holds no keys and calls no paid services
+
+- Why: the user's answer when the project started. The command runs on the user's
+  machine with the standard library only.
+- Rejected or not built: none. The review of each pull request calls paid model APIs,
+  as `CONTRIBUTING.md` says; that is the maintainer's tool, not part of the command.
