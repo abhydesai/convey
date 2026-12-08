@@ -9,7 +9,8 @@ up the equivalent checks and confirm the tools with the user.
 
 convey is Python only, so it sets up the Python half. It has no e2e tests, so
 `npm run check:quick` runs the same checks as `npm run check`, and CI installs neither
-Playwright nor its report upload.
+Playwright nor its report upload. The two coding-agent hooks are in
+`.claude/settings.json`, which git ignores, so each machine sets them up itself.
 
 ## Commands
 

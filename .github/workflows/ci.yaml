@@ -32,5 +32,5 @@ jobs:
 
       - name: Run the checks
         run: |
-          uv sync
+          uv sync --locked
           npm run check
