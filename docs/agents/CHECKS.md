@@ -81,7 +81,7 @@ If the coding agent doesn't support one of these hooks, tell the user.
 ## CI
 
 Add `.github/workflows/ci.yaml` with one job named `check` that runs on every push to any
-branch.
+branch and on every pull request, since a push to a fork runs no workflow in this repo.
 
 - It checks out the full history, installs gitleaks and scans every commit first
   (`gitleaks git`), so a leaked secret fails the run straight away, also one that a later
