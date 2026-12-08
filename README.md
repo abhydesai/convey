@@ -33,8 +33,8 @@ $ printf '(0, 1)\n(1, 1)\n(2, 1)\n' | convey --generations 1
 (1, 2)
 ```
 
-With `--render`, each group of nearby alive cells is printed as a picture, `#` for an
-alive cell:
+With `--render`, each group of nearby alive cells up to 100 by 100 is printed as a
+picture, `#` for an alive cell:
 
 ```
 $ printf '(0, 1)\n(1, 1)\n(2, 1)\n' | convey --generations 1 --render
