@@ -1,0 +1,84 @@
+// The page's state and each change to it, as functions that return a new state.
+// Cells are kept as "x,y" strings in a Set. Every change to the cells gets a new
+// version, so an answer from the server for older cells can be spotted and dropped.
+
+let lastVersion = 0;
+
+/** Return the key of the cell at x, y. */
+export function cellKey(x, y) {
+  return `${x},${y}`;
+}
+
+/** Return a copy of the state with new cells and a new version. */
+function withCells(state, cells, changes) {
+  lastVersion += 1;
+  return { ...state, ...changes, cells, version: lastVersion };
+}
+
+/** Return the state after an edit: the cells shown become the start, at generation 0. */
+function edited(state, cells, changes = {}) {
+  return withCells(state, cells, { ...changes, start: cells, generation: 0 });
+}
+
+// Create an empty grid of the given size, to run for `generations` generations.
+export function createState(width, height, generations) {
+  const cells = new Set();
+  return withCells({ width, height, generations }, cells, {
+    start: cells,
+    generation: 0,
+  });
+}
+
+// Switch one cell between alive and dead.
+export function toggleCell(state, x, y) {
+  const cells = new Set(state.cells);
+  const key = cellKey(x, y);
+  if (cells.has(key)) cells.delete(key);
+  else cells.add(key);
+  return edited(state, cells);
+}
+
+// Set one cell alive or dead, as a drag paints it; an unchanged cell keeps the state.
+export function paintCell(state, x, y, alive) {
+  const key = cellKey(x, y);
+  if (state.cells.has(key) === alive) return state;
+  return toggleCell(state, x, y);
+}
+
+// Empty the grid.
+export function clearCells(state) {
+  return edited(state, new Set());
+}
+
+// Replace the grid's cells with the [x, y] pairs given.
+export function replaceCells(state, pairs) {
+  return edited(state, new Set(pairs.map(([x, y]) => cellKey(x, y))));
+}
+
+// Change the grid's size; return the new state and how many cells were outside it.
+export function resizeGrid(state, width, height) {
+  const kept = cellList(state).filter(([x, y]) => x < width && y < height);
+  const next = replaceCells({ ...state, width, height }, kept);
+  return { state: next, removed: state.cells.size - kept.length };
+}
+
+// Show the next generation's cells, as the server answered them.
+export function applyGeneration(state, pairs, bornOutside) {
+  const cells = new Set(pairs.map(([x, y]) => cellKey(x, y)));
+  return withCells(state, cells, {
+    generation: state.generation + 1,
+    bornOutside,
+  });
+}
+
+// Return to the starting cells at generation 0.
+export function resetToStart(state) {
+  return withCells(state, state.start, { generation: 0 });
+}
+
+// Return the cells as [x, y] pairs, sorted by x and then by y.
+export function cellList(state) {
+  return [...state.cells]
+    .map((key) => key.split(",").map(Number))
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}

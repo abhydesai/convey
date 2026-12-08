@@ -1,0 +1,112 @@
+// Tests of the page's state: edits, generations, reset and resize (rule 10).
+import { describe, expect, it } from "vitest";
+import {
+  applyGeneration,
+  cellList,
+  clearCells,
+  createState,
+  paintCell,
+  replaceCells,
+  resetToStart,
+  resizeGrid,
+  toggleCell,
+} from "../../src/convey/web/page/grid-state.js";
+
+const blinker = [
+  [4, 5],
+  [5, 5],
+  [6, 5],
+];
+
+/** Return a state at generation 2 with the given starting cells. */
+function twoGenerationsOn(cells) {
+  let state = replaceCells(createState(10, 10, 100), cells);
+  state = applyGeneration(state, [[0, 0]], false);
+  return applyGeneration(state, [[1, 1]], false);
+}
+
+describe("grid state", () => {
+  it("switching a cell twice restores the cells", () => {
+    const start = replaceCells(createState(10, 10, 100), blinker);
+    const twice = toggleCell(toggleCell(start, 5, 5), 5, 5);
+    expect(cellList(twice)).toEqual(cellList(start));
+    expect(cellList(toggleCell(start, 5, 5))).toEqual([
+      [4, 5],
+      [6, 5],
+    ]);
+  });
+
+  it("after any edit the generation is 0 and the start equals the cells shown", () => {
+    const edits = [
+      (s) => toggleCell(s, 3, 3),
+      (s) => paintCell(s, 3, 3, true),
+      (s) => paintCell(s, 1, 1, false),
+      (s) => clearCells(s),
+      (s) => replaceCells(s, [[2, 2]]),
+      (s) => resizeGrid(s, 20, 30).state,
+    ];
+    for (const edit of edits) {
+      const state = edit(twoGenerationsOn(blinker));
+      expect(state.generation).toBe(0);
+      expect([...state.start].sort()).toEqual([...state.cells].sort());
+    }
+  });
+
+  it("reset restores the starting cells at generation 0", () => {
+    const state = resetToStart(twoGenerationsOn(blinker));
+    expect(state.generation).toBe(0);
+    expect(cellList(state)).toEqual(blinker);
+  });
+
+  it("clear leaves no cells", () => {
+    expect(cellList(clearCells(twoGenerationsOn(blinker)))).toEqual([]);
+  });
+
+  it("a generation replaces the cells and counts up without changing the start", () => {
+    const state = twoGenerationsOn(blinker);
+    expect(state.generation).toBe(2);
+    expect(cellList(state)).toEqual([[1, 1]]);
+    expect(state.start.size).toBe(3);
+  });
+
+  it("each change to the cells gets a new version", () => {
+    const first = createState(10, 10, 100);
+    const edited = toggleCell(first, 1, 1);
+    const stepped = applyGeneration(edited, [], false);
+    const versions = new Set([first.version, edited.version, stepped.version]);
+    expect(versions.size).toBe(3);
+  });
+
+  it("painting a cell that already has the state keeps the same state", () => {
+    const state = replaceCells(createState(10, 10, 100), blinker);
+    expect(paintCell(state, 4, 5, true)).toBe(state);
+  });
+
+  it("making the grid smaller removes the cells outside and says how many", () => {
+    const state = replaceCells(createState(10, 10, 100), [
+      [1, 1],
+      [9, 1],
+      [1, 9],
+    ]);
+    const { state: smaller, removed } = resizeGrid(state, 9, 10);
+    expect(removed).toBe(1);
+    expect([smaller.width, smaller.height]).toEqual([9, 10]);
+    expect(cellList(smaller)).toEqual([
+      [1, 1],
+      [1, 9],
+    ]);
+  });
+
+  it("the cell list is sorted by x and then by y", () => {
+    const state = replaceCells(createState(10, 10, 100), [
+      [3, 1],
+      [1, 5],
+      [1, 2],
+    ]);
+    expect(cellList(state)).toEqual([
+      [1, 2],
+      [1, 5],
+      [3, 1],
+    ]);
+  });
+});
