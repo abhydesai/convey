@@ -39,3 +39,15 @@ def test_cells_at_the_largest_coordinates_are_grouped() -> None:
 
 def test_no_alive_cells_gives_no_groups() -> None:
     assert find_groups(set()) == []
+
+
+def test_groups_with_the_same_top_left_corner_are_ordered_by_their_smallest_cell() -> (
+    None
+):
+    lone = {(0, 0)}
+    chain = {(0, 50), (8, 42), (16, 34), (24, 26), (32, 18), (40, 10), (48, 2), (50, 0)}
+    expected = [frozenset(lone), frozenset(chain)]
+    assert find_groups(lone | chain) == expected
+    # A dict's keys keep their order, so this gives the cells in the reverse order.
+    reverse = dict.fromkeys(sorted(chain | lone, reverse=True)).keys()
+    assert find_groups(reverse) == expected

@@ -16,7 +16,8 @@ DRAW_LIMIT = 100
 def find_groups(cells: AbstractSet[Cell]) -> list[frozenset[Cell]]:
     """Split cells into groups of cells joined by chains of near cells.
 
-    The groups are ordered by their top-left corner, by x and then by y.
+    The groups are ordered by their top-left corner, by x and then by y, and groups
+    with the same corner by their smallest cell.
     """
     # A bucket's side is the near limit, so a cell's near cells are all in its own
     # bucket or one of the eight around it.
@@ -33,7 +34,10 @@ def find_groups(cells: AbstractSet[Cell]) -> list[frozenset[Cell]]:
     groups: defaultdict[Cell, set[Cell]] = defaultdict(set)
     for cell in cells:
         groups[_find(parent, cell)].add(cell)
-    return sorted((frozenset(group) for group in groups.values()), key=top_left)
+    return sorted(
+        (frozenset(group) for group in groups.values()),
+        key=lambda group: (top_left(group), min(group)),
+    )
 
 
 def top_left(group: AbstractSet[Cell]) -> Cell:
