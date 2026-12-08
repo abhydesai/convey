@@ -33,10 +33,11 @@ let limits;
 let state;
 let fit;
 let stepping = false;
-// The drag in progress: whether one is, the state its cells are painted with, and the
-// last cell it passed, which `lastInside` says is not current while the pointer is
-// outside the grid.
+// The drag in progress: whether one is, the pointer making it, the state its cells are
+// painted with, and the last cell it passed, which `lastInside` says is not current
+// while the pointer is outside the grid. Other pointers are ignored during a drag.
 let dragging = false;
+let dragPointer = 0;
 let dragAlive = false;
 let lastCell = [0, 0];
 let lastInside = false;
@@ -88,13 +89,14 @@ function startDrag(event) {
   canvas.setPointerCapture(event.pointerId);
   message.textContent = "";
   const next = toggleCell(state, cell[0], cell[1]);
-  [dragging, dragAlive] = [true, next.cells.has(cellKey(cell[0], cell[1]))];
+  [dragging, dragPointer] = [true, event.pointerId];
+  dragAlive = next.cells.has(cellKey(cell[0], cell[1]));
   [lastCell, lastInside] = [cell, true];
   show(next);
 }
 
 function continueDrag(event) {
-  if (!dragging) return;
+  if (!dragging || event.pointerId !== dragPointer) return;
   const cell = cellUnder(event);
   if (cell === null) {
     lastInside = false;
@@ -107,8 +109,8 @@ function continueDrag(event) {
   show(paintCells(state, passed, dragAlive));
 }
 
-function endDrag() {
-  dragging = false;
+function endDrag(event) {
+  if (event.pointerId === dragPointer) dragging = false;
 }
 
 /** Ask the server for the next generation; drop the answer if the cells changed. */
@@ -127,7 +129,10 @@ async function step() {
     }
   } catch (error) {
     stepping = false;
-    message.textContent = `The next generation could not be computed: ${reason(error)}`;
+    // A failure for cells edited since the request changes nothing, as an answer would.
+    if (state.version === sent.version) {
+      message.textContent = `The next generation could not be computed: ${reason(error)}`;
+    }
     show(state);
   }
 }
@@ -171,6 +176,8 @@ async function start() {
   canvas.addEventListener("pointermove", continueDrag);
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
+  // Capture can also end without either, as when the window loses focus mid-drag.
+  canvas.addEventListener("lostpointercapture", endDrag);
   stepButton.addEventListener("click", step);
   new ResizeObserver(() => show(state)).observe(sheet);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
