@@ -227,7 +227,7 @@ The documents change in the step that changes the behaviour they describe.
       a click switches a cell, a blinker turns after Step, rule 3, and the axe scan
       passes. With the first tests in place, Vitest's `passWithNoTests` and
       Playwright's `--pass-with-no-tests` are removed.
-- [ ] 3.2 `run-loop.js`: Go, Pause, the N and speed inputs, Reset and Clear. Proof:
+- [x] 3.2 `run-loop.js`: Go, Pause, the N and speed inputs, Reset and Clear. Proof:
       rule 11 in Vitest with a fake clock and a fake server; in Playwright, Go stops at
       N.
 - [ ] 3.3 The patterns palette, placed by dragging or clicking. Proof: in Playwright, a
@@ -274,4 +274,7 @@ from the canvas's pixels. `main.js` is left out of Vitest's coverage, since Play
 covers it. The look: light mode is ink (#1F2F5C) on cool graph paper (#EEF2F5, lines
 #C9D4DD), dark mode a blueprint (#141B24, lines #26323F, cells #9FD0F0); one sans family
 with tabular figures for the counters; the grid sits against one quiet control column,
-below it on narrow screens. Step 3.2 adds the N and speed inputs to that column.
+below it on narrow screens. Step 3.2 added `run-loop.js` (`createRunLoop`, given the
+page's state, the server, the speed and the clock as functions, so its Vitest tests use
+fakes), Go, Pause, Reset, Clear and the N and speed inputs. Reset and Clear stop a run;
+the size inputs and drawing are disabled while one goes.

@@ -1,0 +1,70 @@
+// The page's run controls in a browser: Go to N, Pause, Reset, Clear, and the N input.
+import { expect, test } from "@playwright/test";
+
+/** Click the centre of the cell at x, y on a grid 100 cells wide. */
+async function clickCell(page, x, y) {
+  const box = await page.locator("#grid").boundingBox();
+  const size = box.width / 100;
+  await page.mouse.click(box.x + (x + 0.5) * size, box.y + (y + 0.5) * size);
+}
+
+/** Set a setting's input and confirm it, as a person does with Enter. */
+async function setInput(page, id, value) {
+  await page.locator(`#${id}`).fill(value);
+  await page.locator(`#${id}`).press("Enter");
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Go" })).toBeEnabled();
+  for (const x of [4, 5, 6]) await clickCell(page, x, 5);
+});
+
+test("Go runs to generation N and stops there", async ({ page }) => {
+  await setInput(page, "generations", "6");
+  await setInput(page, "speed", "60");
+  await page.getByRole("button", { name: "Go" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("6 of 6");
+  await expect(page.getByRole("button", { name: "Go" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Step" })).toBeDisabled();
+  await expect(page.locator("#alive-counter")).toHaveText("3");
+});
+
+test("Pause stops the run, and Reset returns to the starting cells", async ({ page }) => {
+  await setInput(page, "speed", "2");
+  await page.getByRole("button", { name: "Go" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Go" })).toBeEnabled();
+  const paused = await page.locator("#generation-counter").textContent();
+  await page.waitForTimeout(700);
+  await expect(page.locator("#generation-counter")).toHaveText(paused ?? "");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
+  await expect(page.locator("#alive-counter")).toHaveText("3");
+});
+
+test("Clear during a run stops it and empties the grid", async ({ page }) => {
+  await setInput(page, "speed", "2");
+  await page.getByRole("button", { name: "Go" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByRole("button", { name: "Go" })).toBeVisible();
+  await expect(page.locator("#alive-counter")).toHaveText("0");
+  await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
+});
+
+test("an N below the generation shown, or outside the limits, is refused", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Step" }).click();
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("2 of 100");
+  await setInput(page, "generations", "1");
+  await expect(page.locator("#message")).toContainText("below the generation shown, 2");
+  await expect(page.locator("#generations")).toHaveValue("100");
+  await setInput(page, "speed", "61");
+  await expect(page.locator("#message")).toContainText("from 1 to 60");
+  await setInput(page, "generations", "2");
+  await expect(page.locator("#generation-counter")).toHaveText("2 of 2");
+});

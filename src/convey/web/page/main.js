@@ -1,21 +1,26 @@
-// Connecting the page's controls to the modules: the size inputs, drawing on the grid,
-// the counters and Step. Playwright's tests in tests/e2e cover this file.
+// Connecting the page's controls to the modules: the setting inputs, drawing on the
+// grid, the counters, Step, Go, Reset and Clear. Playwright's tests in tests/e2e cover
+// this file.
 //
-// The size inputs' checks and the handling of a failed request cover the normal ways
+// The setting inputs' checks and the handling of a failed request cover the normal ways
 // they go wrong (a number out of range, text that is not a number, a server that
 // refused or stopped); this is not an adversarial setting, and they do not try to
 // cover every possible input.
 import { cellAt, cellsOnLine, drawGrid, fitGrid } from "./grid-canvas.js";
 import {
+  applyGeneration,
   cellKey,
   cellList,
+  clearCells,
   createState,
   paintCells,
+  resetToStart,
   resizeGrid,
+  setGenerations,
   toggleCell,
-  applyGeneration,
 } from "./grid-state.js";
 import { fetchNextGeneration, fetchSetup } from "./life-server.js";
+import { createRunLoop } from "./run-loop.js";
 
 /** Return the element with the id, typed as the caller expects. */
 function byId(id) {
@@ -25,14 +30,39 @@ function byId(id) {
 const sheet = byId("sheet");
 const canvas = /** @type {HTMLCanvasElement} */ (byId("grid"));
 const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
-const stepButton = byId("step");
-const sizeInputs = { width: byId("width"), height: byId("height") };
+const buttons = {
+  go: byId("go"),
+  step: byId("step"),
+  reset: byId("reset"),
+  clear: byId("clear"),
+};
+const names = ["width", "height", "generations", "speed"];
+const inputs = Object.fromEntries(names.map((name) => [name, byId(name)]));
+const labels = {
+  width: "width",
+  height: "height",
+  generations: "number of generations, N,",
+  speed: "speed",
+};
 const message = byId("message");
 
 let limits;
 let state;
 let fit;
+let speed;
 let stepping = false;
+const loop = createRunLoop({
+  current: () => state,
+  show,
+  fetchNext: fetchNextGeneration,
+  speed: () => speed,
+  now: () => performance.now(),
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  stopped: (error) => {
+    if (error) message.textContent = `The run stopped: ${reason(error)}`;
+    show(state);
+  },
+});
 // The drag in progress: whether one is, the pointer making it, the state its cells are
 // painted with, and the last cell it passed, which `lastInside` says is not current
 // while the pointer is outside the grid. Other pointers are ignored during a drag.
@@ -74,7 +104,16 @@ function show(next) {
   draw();
   byId("generation-counter").value = `${state.generation} of ${state.generations}`;
   byId("alive-counter").value = String(state.cells.size);
-  stepButton.disabled = stepping || state.generation >= state.generations;
+  const running = loop.isRunning();
+  const atEnd = state.generation >= state.generations;
+  buttons.go.textContent = running ? "Pause" : "Go";
+  buttons.go.disabled = !running && (stepping || atEnd);
+  buttons.step.disabled = running || stepping || atEnd;
+  buttons.reset.disabled = false;
+  buttons.clear.disabled = false;
+  // Edits are disabled while a run is going.
+  inputs.width.disabled = running;
+  inputs.height.disabled = running;
 }
 
 /** Return the cell under a pointer event, or null when it is outside the grid. */
@@ -85,7 +124,7 @@ function cellUnder(event) {
 
 function startDrag(event) {
   const cell = cellUnder(event);
-  if (cell === null || event.button !== 0 || dragging) return;
+  if (cell === null || event.button !== 0 || dragging || loop.isRunning()) return;
   canvas.setPointerCapture(event.pointerId);
   message.textContent = "";
   const next = toggleCell(state, cell[0], cell[1]);
@@ -137,24 +176,63 @@ async function step() {
   }
 }
 
-/** Apply a changed width or height, or refuse it with a message and restore it. */
-function changeSize(name) {
-  const input = sizeInputs[name];
+/** Return the setting's input as a whole number inside its limits, or refuse it with a
+ * message, put back the value `shown`, and return null. */
+function readSetting(name, shown) {
   const { smallest, largest } = limits[name];
-  const value = Number(input.value);
-  if (value === state[name]) return;
-  if (!Number.isInteger(value) || value < smallest || value > largest) {
-    const range = `from ${smallest} to ${largest}`;
-    message.textContent = `The ${name} must be a whole number ${range}.`;
-    input.value = String(state[name]);
-    return;
-  }
+  const value = Number(inputs[name].value);
+  if (Number.isInteger(value) && value >= smallest && value <= largest) return value;
+  const range = `from ${smallest} to ${largest}`;
+  message.textContent = `The ${labels[name]} must be a whole number ${range}.`;
+  inputs[name].value = String(shown);
+  return null;
+}
+
+/** Apply a changed width or height, or refuse it. */
+function changeSize(name) {
+  const value = readSetting(name, state[name]);
+  if (value === null || value === state[name]) return;
   const size = { width: state.width, height: state.height, [name]: value };
   const { state: next, removed } = resizeGrid(state, size.width, size.height);
   const cells = removed === 1 ? "cell was" : "cells were";
   message.textContent =
     removed === 0 ? "" : `${removed} alive ${cells} outside the new size and removed.`;
   show(next);
+}
+
+/** Apply a changed N, or refuse it, as when it is below the generation shown. */
+function changeGenerations() {
+  const value = readSetting("generations", state.generations);
+  if (value === null) return;
+  if (value < state.generation) {
+    message.textContent = `N cannot be below the generation shown, ${state.generation}.`;
+    inputs.generations.value = String(state.generations);
+    return;
+  }
+  message.textContent = "";
+  show(setGenerations(state, value));
+}
+
+/** Apply a changed speed, or refuse it; a run going takes it from its next wait. */
+function changeSpeed() {
+  const value = readSetting("speed", speed);
+  if (value === null) return;
+  message.textContent = "";
+  speed = value;
+}
+
+/** Go when stopped, and Pause when running. */
+function goOrPause() {
+  message.textContent = "";
+  if (loop.isRunning()) loop.pause();
+  else loop.go();
+}
+
+/** Stop a run, if one is going, and show the state that `change` makes. */
+function stopAndShow(change) {
+  loop.pause();
+  message.textContent = "";
+  show(change(state));
 }
 
 async function start() {
@@ -164,13 +242,16 @@ async function start() {
     message.textContent = `The page could not start: ${reason(error)}`;
     return;
   }
-  for (const name of ["width", "height"]) {
-    const input = sizeInputs[name];
-    input.min = limits[name].smallest;
-    input.max = limits[name].largest;
-    input.value = limits[name].start;
-    input.addEventListener("change", () => changeSize(name));
+  for (const name of names) {
+    inputs[name].min = limits[name].smallest;
+    inputs[name].max = limits[name].largest;
+    inputs[name].value = limits[name].start;
   }
+  speed = limits.speed.start;
+  inputs.width.addEventListener("change", () => changeSize("width"));
+  inputs.height.addEventListener("change", () => changeSize("height"));
+  inputs.generations.addEventListener("change", changeGenerations);
+  inputs.speed.addEventListener("change", changeSpeed);
   show(createState(limits.width.start, limits.height.start, limits.generations.start));
   canvas.addEventListener("pointerdown", startDrag);
   canvas.addEventListener("pointermove", continueDrag);
@@ -178,7 +259,10 @@ async function start() {
   canvas.addEventListener("pointercancel", endDrag);
   // Capture can also end without either, as when the window loses focus mid-drag.
   canvas.addEventListener("lostpointercapture", endDrag);
-  stepButton.addEventListener("click", step);
+  buttons.step.addEventListener("click", step);
+  buttons.go.addEventListener("click", goOrPause);
+  buttons.reset.addEventListener("click", () => stopAndShow(resetToStart));
+  buttons.clear.addEventListener("click", () => stopAndShow(clearCells));
   new ResizeObserver(() => show(state)).observe(sheet);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
     show(state),

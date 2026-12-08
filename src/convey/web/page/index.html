@@ -25,10 +25,21 @@
         <p class="alive"><output id="alive-counter"></output> alive cells</p>
 
         <div class="buttons">
-          <button type="button" id="step" disabled>Step</button>
+          <button type="button" id="go" disabled>Go</button>
+          <button type="button" id="step" class="quiet" disabled>Step</button>
+          <button type="button" id="reset" class="quiet" disabled>Reset</button>
+          <button type="button" id="clear" class="quiet" disabled>Clear</button>
         </div>
 
-        <fieldset class="size">
+        <fieldset class="settings">
+          <legend>Run</legend>
+          <label for="generations">Generations, N</label>
+          <input id="generations" type="number" inputmode="numeric" />
+          <label for="speed">Generations a second</label>
+          <input id="speed" type="number" inputmode="numeric" />
+        </fieldset>
+
+        <fieldset class="settings">
           <legend>Grid size, in cells</legend>
           <label for="width">Width</label>
           <input id="width" type="number" inputmode="numeric" />

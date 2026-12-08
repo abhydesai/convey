@@ -85,6 +85,11 @@ export function applyGeneration(state, pairs, bornOutside) {
   });
 }
 
+// Change the number of generations a run goes to; the cells stay as they are.
+export function setGenerations(state, generations) {
+  return { ...state, generations };
+}
+
 // Return to the starting cells at generation 0.
 export function resetToStart(state) {
   return withCells(state, state.start, { generation: 0, bornOutside: false });
