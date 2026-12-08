@@ -18,8 +18,8 @@ ignores, so each machine sets them up itself.
 
 `npm run check` runs all of these and fails if any of them fails:
 
-- Prettier and ESLint for the frontend, using the recommended TypeScript, React Hooks and
-  accessibility rules.
+- Prettier and ESLint for the frontend, using the recommended JavaScript rules, with
+  an axe accessibility scan in the Playwright tests.
 - `ruff format` and `ruff check` for the backend.
 - A maximum cyclomatic complexity of 15 per function, using ESLint's `complexity` rule and
   ruff's `C901` rule.
