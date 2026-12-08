@@ -72,3 +72,44 @@ built.
   machine with the standard library only.
 - Rejected or not built: none. The review of each pull request calls paid model APIs,
   as `CONTRIBUTING.md` says; that is the maintainer's tool, not part of the command.
+
+### 2026-12-08: convey gets a web page, served by a second command, on a grid of limited size
+
+- Why: the user wants to draw starting cells and watch the generations play. The page's
+  grid has a width and a height set separately, each from 10 to 500 cells, and cells
+  outside it are always dead. This reverses two lines of what the first version left
+  out: drawing in a window, and rendering every generation as an animation.
+- Rejected or not built: a heat map, random starting cells, stepping backwards, moving
+  cells already placed, zooming and panning, a grid that wraps around, and putting the
+  page on the internet.
+
+### 2026-12-08: On the page, a pattern or a file that does not fit the grid is refused, and a resize clips
+
+- Why: a pattern with cells cut off is a different pattern, and so is a file loaded in
+  part. A resize that was refused would block the user after a run has spread.
+- Rejected or not built: clipping all three, and refusing all three.
+
+### 2026-12-08: On the page, Step and Go both stop at generation N
+
+- Why: N then means the last generation of the run, and the counter never reads past
+  it.
+- Rejected or not built: a Step that goes past N.
+
+### 2026-12-08: On the page, the grid can be edited at any generation, and the edit makes a new start
+
+- Why: pausing a run, changing a cell and watching the result is what the page is for.
+- Rejected or not built: editing only at generation 0.
+
+### 2026-12-08: The page says when a pattern reaches the edge of its grid
+
+- Why: from that generation on, the command, whose grid is far larger, gives a
+  different result for the same starting cells.
+- Rejected or not built: cutting the pattern off without comment.
+
+### 2026-12-08: The page's palette holds six patterns
+
+- Why: block, blinker, glider, R-pentomino, diehard and the Gosper glider gun give one
+  pattern for each kind of behaviour.
+- Rejected or not built: a larger set with the toad, beacon, pulsar and lightweight
+  spaceship.
+
