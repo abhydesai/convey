@@ -50,9 +50,9 @@ checks passing.
 
 **Stage 3: rendering**
 
-- [ ] `render.py`: splitting cells into groups, with the grouping tests.
-- [ ] `render.py`: drawing a group and its header line, and the too-large case.
-- [ ] `--render` in `cli.py`, with the example in `docs/spec/rendering.md` as a test.
+- [x] `render.py`: splitting cells into groups, with the grouping tests.
+- [x] `render.py`: drawing a group and its header line, and the too-large case.
+- [x] `--render` in `cli.py`, with the example in `docs/spec/rendering.md` as a test.
 
 **Stage 4: finish**
 
@@ -79,5 +79,5 @@ None.
 
 ## Notes for the next session
 
-Stages 0 to 2 are done. Start at stage 3. Private vulnerability reporting was
+Stages 0 to 3 are done. Start at stage 4. Private vulnerability reporting was
 turned on after stage 0 merged.

@@ -19,7 +19,8 @@ of alive cells, each near the next, connects them.
 A picture covers exactly the smallest rectangle that holds the group. Above each
 picture a line gives the group's number, the rectangle's size and the coordinates of
 its top-left corner. Groups are printed in order of their top-left corner, by x and
-then by y, with a blank line between them.
+then by y, with a blank line between them. Groups with the same top-left corner are
+ordered by their smallest cell, by x and then by y.
 
 With the input shown in [command.md](command.md), `convey --generations 1 --render`
 prints:
@@ -36,7 +37,8 @@ group 2 of 2: 2 by 2, top-left (3000000000000, 3000000000000)
 ```
 
 A group wider or taller than the limit is not drawn. Its header line ends with
-`too large to draw`, and its cells follow as a list in the form of the list output.
+`, too large to draw`, as in `group 1 of 1: 101 by 1, top-left (0, 7), too large to
+draw`, and its cells follow as a list in the form of the list output.
 
 When no cell is alive, the program prints `no alive cells`.
 

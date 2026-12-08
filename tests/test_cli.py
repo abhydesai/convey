@@ -63,6 +63,14 @@ def test_a_file_that_starts_with_a_byte_order_mark_is_read(
     assert run_command([str(path), "-g", "0"], capsys) == (0, "(0, 0)\n(0, 1)\n", "")
 
 
+def test_standard_input_that_starts_with_a_byte_order_mark_is_read(
+    monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    stdin = io.TextIOWrapper(io.BytesIO(b"\xef\xbb\xbf(0, 0)\n"), encoding="utf-8")
+    monkeypatch.setattr("sys.stdin", stdin)
+    assert run_command(["-g", "0"], capsys) == (0, "(0, 0)\n", "")
+
+
 def test_a_file_that_cannot_be_read_exits_with_code_2_and_no_output(
     tmp_path: Path, capsys: Capture
 ) -> None:
@@ -123,3 +131,23 @@ def test_one_generation_of_the_spec_sample_gives_the_spec_output(
 ) -> None:
     monkeypatch.setattr("sys.stdin", io.StringIO(SAMPLE_INPUT))
     assert run_command(["--generations", "1"], capsys) == (0, SAMPLE_OUTPUT, "")
+
+
+SAMPLE_PICTURES = """\
+group 1 of 2: 3 by 3, top-left (1, 0)
+#..
+.##
+##.
+
+group 2 of 2: 2 by 2, top-left (3000000000000, 3000000000000)
+##
+##
+"""
+
+
+def test_one_generation_of_the_spec_sample_with_render_gives_the_spec_pictures(
+    monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(SAMPLE_INPUT))
+    result = run_command(["--generations", "1", "--render"], capsys)
+    assert result == (0, SAMPLE_PICTURES, "")
