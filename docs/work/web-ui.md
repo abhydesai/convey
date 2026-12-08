@@ -259,5 +259,17 @@ tests in `tests/e2e/`, and the page's files in `src/convey/web/page/`. Step 2.1 
 `answer_...` function per route, `POST_ANSWERS` mapping the POST paths to them, and
 every refusal raised as a ValueError for the server to answer with 400. Step 2.3 added
 `server.py` and the `convey-web` command, with a placeholder `page/index.html`; the
-server serves only files directly in `page/`, by exact name. Step 3.1 is next and
-replaces the placeholder.
+server serves only files directly in `page/`, by exact name. Step 3.1 goes in two
+parts. Part 1 added `grid-state.js` (cells as "x,y" strings in a Set; each change gets a
+new `version`) and `grid-canvas.js` (`fitGrid`, `cellAt`, `cellsOnLine`, `drawGrid`),
+with their Vitest tests, and removed Vitest's `passWithNoTests`. Part 2 is next: the
+page itself (`index.html`, `page.css`, `life-server.js`, `main.js`), the Playwright
+tests, and the removal of `--pass-with-no-tests`. Its design: light mode is ink
+(#1F2F5C) on cool graph paper (#EEF2F5, lines #C9D4DD), dark mode a blueprint
+(#141B24, lines #26323F, cells #9FD0F0); one sans family with tabular figures for the
+counters; the grid fills the window with one quiet control column beside it, below it
+on narrow screens. A drag in `main.js` starts with `toggleCell`, then
+`paintCell`s the cells it passes, so the edit always sets generation 0. Playwright
+should start the server with
+`uv run python -c "from convey.web.server import make_server; ..."` so no browser
+opens.

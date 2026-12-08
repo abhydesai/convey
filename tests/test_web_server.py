@@ -1,11 +1,13 @@
 """Tests of the convey-web server, started on a free port inside each test."""
 
+import argparse
 import http.client
 import json
 import subprocess
 import sys
 import threading
 import tomllib
+import webbrowser
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -13,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from convey.web.server import main, make_server
+from convey.web.server import main, make_server, open_browser, parse_port
 
 REPO = Path(__file__).resolve().parent.parent
 PAGE = REPO / "src" / "convey" / "web" / "page"
@@ -142,6 +144,12 @@ def test_a_post_with_a_query_string_is_answered_by_its_route(port: int) -> None:
     assert (status, json.loads(data)) == (200, {"text": "(1, 2)\n"})
 
 
+def test_a_json_content_type_is_read_without_regard_to_case(port: int) -> None:
+    headers = {"Content-Type": "Application/JSON; charset=UTF-8"}
+    body = b'{"cells": []}'
+    assert request(port, "POST", "/api/write-cells", body, headers)[0] == 200
+
+
 def test_a_post_that_is_not_json_gets_415(port: int) -> None:
     headers = {"Content-Type": "text/plain"}
     assert request(port, "POST", "/api/write-cells", b"{}", headers)[0] == 415
@@ -186,16 +194,31 @@ def test_the_command_prints_the_address_opens_it_and_stops_on_ctrl_c(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     opened: list[str] = []
-    monkeypatch.setattr("webbrowser.open", opened.append)
+    was_opened = threading.Event()
+
+    def open_address(address: str) -> None:
+        opened.append(address)
+        was_opened.set()
 
     def interrupt(self: object) -> None:
         raise KeyboardInterrupt
 
+    monkeypatch.setattr("webbrowser.open", open_address)
     monkeypatch.setattr("http.server.ThreadingHTTPServer.serve_forever", interrupt)
     assert main([]) == 0
-    out = capsys.readouterr().out
-    assert opened and opened[0].startswith("http://127.0.0.1:")
-    assert opened[0] in out
+    assert was_opened.wait(5)
+    assert opened[0].startswith("http://127.0.0.1:")
+    assert opened[0] in capsys.readouterr().out
+
+
+def test_a_browser_that_cannot_be_opened_raises_no_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def refuse(address: str) -> None:
+        raise webbrowser.Error("no browser")
+
+    monkeypatch.setattr("webbrowser.open", refuse)
+    open_browser("http://127.0.0.1:1/")
 
 
 def test_the_command_reports_a_port_in_use(capsys: pytest.CaptureFixture[str]) -> None:
@@ -209,5 +232,5 @@ def test_the_command_reports_a_port_in_use(capsys: pytest.CaptureFixture[str]) -
 
 @pytest.mark.parametrize("text", ["0", "65536", "-1", "eighty"])
 def test_a_port_outside_1_to_65535_is_refused(text: str) -> None:
-    with pytest.raises(SystemExit):
-        main(["--port", text])
+    with pytest.raises(argparse.ArgumentTypeError):
+        parse_port(text)
