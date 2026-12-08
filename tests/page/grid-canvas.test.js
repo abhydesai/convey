@@ -60,15 +60,37 @@ describe("grid canvas", () => {
       [2, 0],
       [3, 0],
     ]);
-    expect(cellsOnLine([2, 2], [0, 4])).toEqual([
-      [2, 2],
-      [1, 3],
-      [0, 4],
+    // The line from (0, 0) to (3, 1) crosses (1, 0) and (2, 1) as well as the ends'
+    // nearest neighbours, so no crossed cell is skipped.
+    expect(cellsOnLine([0, 0], [3, 1])).toEqual([
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [2, 1],
+      [3, 1],
     ]);
-    const line = cellsOnLine([0, 0], [5, 2]);
-    expect(line[0]).toEqual([0, 0]);
-    expect(line.at(-1)).toEqual([5, 2]);
-    expect(line).toHaveLength(6);
+    expect(cellsOnLine([3, 3], [3, 3])).toEqual([[3, 3]]);
+  });
+
+  it("each cell of a drag's line shares a side with the one before", () => {
+    const random = seededRandom(7);
+    for (let i = 0; i < 200; i++) {
+      /** @type {[number, number]} */
+      const from = [Math.floor(random() * 40), Math.floor(random() * 40)];
+      /** @type {[number, number]} */
+      const to = [Math.floor(random() * 40), Math.floor(random() * 40)];
+      const line = cellsOnLine(from, to);
+      expect(line[0]).toEqual(from);
+      expect(line.at(-1)).toEqual(to);
+      const dx = Math.abs(to[0] - from[0]);
+      const dy = Math.abs(to[1] - from[1]);
+      expect(line).toHaveLength(dx + dy + 1);
+      for (let j = 1; j < line.length; j++) {
+        const apart =
+          Math.abs(line[j][0] - line[j - 1][0]) + Math.abs(line[j][1] - line[j - 1][1]);
+        expect(apart).toBe(1);
+      }
+    }
   });
 
   it("drawing fills the background and one square per alive cell", () => {
