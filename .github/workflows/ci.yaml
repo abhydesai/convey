@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-  # A push to a fork does not run this workflow, so pull requests run it too.
+  # A push to a fork runs no workflow in this repo, so a pull request runs it too.
   pull_request:
 
 permissions:

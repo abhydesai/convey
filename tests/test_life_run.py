@@ -17,7 +17,8 @@ def test_zero_generations_returns_the_input_cells() -> None:
     assert run(GLIDER, 0) == GLIDER
 
 
-def test_a_glider_running_into_the_largest_x_never_leaves_the_range() -> None:
+def test_a_glider_running_into_the_largest_x_stops_as_a_square_at_the_edge() -> None:
     start = {(MAX_COORDINATE - 4 + x, y) for x, y in GLIDER}
-    cells = run(start, 40)
-    assert all(x <= MAX_COORDINATE for x, _ in cells)
+    square = {(MAX_COORDINATE - 1, 4), (MAX_COORDINATE - 1, 5)}
+    square |= {(MAX_COORDINATE, 4), (MAX_COORDINATE, 5)}
+    assert run(start, 40) == square
