@@ -78,11 +78,15 @@ export function insideGrid(state, pairs) {
   return pairs.every(([x, y]) => x >= 0 && y >= 0 && x < state.width && y < state.height);
 }
 
-// Add a pattern's cells with its top-left corner at the cell given, removing none.
-// A pattern with any cell outside the grid is not placed, and null is returned.
+// Add a pattern's cells with its top-left corner at the cell given, removing none. It
+// is an edit even when all of them were alive already. A pattern with any cell outside
+// the grid is not placed, and null is returned.
 export function placePattern(state, pattern, cell) {
   const pairs = placedCells(pattern, cell);
-  return insideGrid(state, pairs) ? paintCells(state, pairs, true) : null;
+  if (!insideGrid(state, pairs)) return null;
+  const cells = new Set(state.cells);
+  for (const [x, y] of pairs) cells.add(cellKey(x, y));
+  return edited(state, cells);
 }
 
 // Change the grid's size; return the new state and how many cells were outside it.

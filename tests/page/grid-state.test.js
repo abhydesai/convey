@@ -205,4 +205,13 @@ describe("grid state", () => {
     expect(placePattern(before, blinkerPattern, [7, 9])).not.toBeNull();
     expect(placePattern(before, blinkerPattern, [0, 10])).toBeNull();
   });
+
+  it("a pattern placed over cells already alive is still an edit", () => {
+    let state = replaceCells(createState(10, 10, 5), [[2, 2]]);
+    state = applyGeneration(state, [[2, 2]], false);
+    const placed = placePattern(state, [[0, 0]], [2, 2]);
+    expect(placed.generation).toBe(0);
+    expect(placed.start).toBe(placed.cells);
+    expect(cellList(placed)).toEqual([[2, 2]]);
+  });
 });

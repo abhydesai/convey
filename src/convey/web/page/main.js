@@ -117,8 +117,11 @@ function draw() {
 
 /** Show the outline of a pattern with its top-left corner at the cell, or none. */
 function outline(pattern, cell) {
-  if (outlined === null && (pattern === null || cell === null)) return;
-  outlined = pattern === null || cell === null ? null : placedCells(pattern.cells, cell);
+  const next =
+    pattern === null || cell === null ? null : placedCells(pattern.cells, cell);
+  // The grid is redrawn only when the outline moves to another cell.
+  if (JSON.stringify(next) === JSON.stringify(outlined)) return;
+  outlined = next;
   draw();
 }
 
