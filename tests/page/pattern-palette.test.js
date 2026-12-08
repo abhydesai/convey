@@ -79,13 +79,15 @@ function fakePalette({ fits = true } = {}) {
   return { palette, page, grid, buttons };
 }
 
+// The fake document's own element, which receives its key listeners.
+let keys = fakeElement();
+
 beforeEach(() => {
-  const keys = fakeElement();
+  keys = fakeElement();
   vi.stubGlobal("document", {
     createElement: fakeElement,
     createElementNS: fakeElement,
     addEventListener: keys.addEventListener,
-    keys,
   });
 });
 
@@ -126,8 +128,7 @@ describe("pattern palette", () => {
   it("Escape unpicks the picked pattern", () => {
     const { buttons } = fakePalette();
     buttons[0].fire("click");
-    // @ts-ignore: the fake document of beforeEach keeps its key listeners.
-    document.keys.fire("keydown", { key: "Escape" });
+    keys.fire("keydown", { key: "Escape" });
     expect(buttons[0].attributes["aria-pressed"]).toBe("false");
   });
 
