@@ -45,6 +45,8 @@ cell that fits. There is no zooming or panning.
 - **Size.** Width and height inputs. A value outside the limits is refused with a
   message. Making the grid smaller removes the alive cells outside the new size and
   says how many.
+- **Generations and speed.** N and speed inputs. A value outside the limits is refused
+  with a message, and so is an N below the generation shown.
 - **Drawing.** A click switches a cell between alive and dead. A drag paints every cell
   it passes over with the state the first cell was switched to. "Clear" empties the
   grid.
@@ -132,7 +134,8 @@ Bodies and answers are JSON, and a cell is `[x, y]`.
 
 The limits and the patterns are held once, in Python; the page reads them from
 `/api/setup`. A request that fails a check is answered with `{"error": "..."}` and the
-status in the table.
+status in the table. `write-cells` is given no grid size, so it checks only that each
+cell is a pair of whole numbers.
 
 | Refused when | Status |
 |---|---|
@@ -222,9 +225,11 @@ The documents change in the step that changes the behaviour they describe.
 - [ ] 3.1 `grid-state.js`, `grid-canvas.js` and the page with the size inputs,
       drawing, the counters and Step. Proof: rules 10 and 13 in Vitest; in Playwright,
       a click switches a cell, a blinker turns after Step, rule 3, and the axe scan
-      passes.
-- [ ] 3.2 `run-loop.js`: Go, Pause, speed, Reset and Clear. Proof: rule 11 in Vitest
-      with a fake clock and a fake server; in Playwright, Go stops at N.
+      passes. With the first tests in place, Vitest's `passWithNoTests` and
+      Playwright's `--pass-with-no-tests` are removed.
+- [ ] 3.2 `run-loop.js`: Go, Pause, the N and speed inputs, Reset and Clear. Proof:
+      rule 11 in Vitest with a fake clock and a fake server; in Playwright, Go stops at
+      N.
 - [ ] 3.3 The patterns palette, placed by dragging or clicking. Proof: in Playwright, a
       dragged glider adds its five cells at the drop cell, and a drop over the edge
       adds none.
