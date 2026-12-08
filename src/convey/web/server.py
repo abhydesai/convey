@@ -61,10 +61,13 @@ class PageRequestHandler(BaseHTTPRequestHandler):
         """Answer a POST to one of the JSON API's routes."""
         if not self._host_is_this_server():
             return
-        answer = POST_ANSWERS.get(self.path)
+        path = self.path.split("?", 1)[0]
+        answer = POST_ANSWERS.get(path)
         if answer is None:
-            self._send_json(404, {"error": f"Not found: {self.path}"})
+            self._send_json(404, {"error": f"Not found: {path}"})
             return
+        # A browser always sends a Content-Length of digits with a POST; a request
+        # that does not is not one this local server is for, and is not answered.
         length = int(self.headers.get("Content-Length") or 0)
         if length > LARGEST_BODY:
             self._send_json(413, {"error": "The request is larger than 8 megabytes."})
@@ -82,7 +85,11 @@ class PageRequestHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": str(error)})
 
     def _host_is_this_server(self) -> bool:
-        """Answer 403 and say False unless the Host header names this server."""
+        """Answer 403 and say False unless the Host header names this server.
+
+        A browser sends the host and port of the address it opened; this compares with
+        the two addresses the command prints and the user may type, and no others.
+        """
         port = self.connection.getsockname()[1]
         if self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}"):
             return True

@@ -115,9 +115,9 @@ def test_localhost_with_the_server_port_is_accepted(port: int) -> None:
         ("GET", "/api/next-generation"),
         ("POST", "/api/setup"),
         ("GET", "/missing.js"),
-        ("GET", "/../pyproject.toml"),
-        ("GET", "/%2e%2e/pyproject.toml"),
-        ("GET", "/../../src/convey/cli.py"),
+        ("GET", "/../server.py"),
+        ("GET", "/%2e%2e/server.py"),
+        ("GET", "/../../cli.py"),
         ("GET", "/page/index.html"),
     ],
 )
@@ -135,6 +135,11 @@ def test_a_body_over_8_megabytes_gets_413(port: int) -> None:
     connection.endheaders()
     assert connection.getresponse().status == 413
     connection.close()
+
+
+def test_a_post_with_a_query_string_is_answered_by_its_route(port: int) -> None:
+    status, data = request(port, "POST", "/api/write-cells?x=1", b'{"cells": [[1, 2]]}')
+    assert (status, json.loads(data)) == (200, {"text": "(1, 2)\n"})
 
 
 def test_a_post_that_is_not_json_gets_415(port: int) -> None:
