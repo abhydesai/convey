@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    // The page is plain JavaScript without type comments, so an untyped parameter is
+    // allowed; the rest of strict holds.
+    "noImplicitAny": false,
+    "target": "es2022",
+    "module": "nodenext",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["*.config.js", "src/convey/web/page/**/*.js", "tests/**/*.js"]
+}

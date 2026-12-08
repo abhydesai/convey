@@ -7,17 +7,19 @@ These are the default tools for a TypeScript and React frontend with a Python ba
 repo with only a frontend or only a backend sets up only that half. For another stack, set
 up the equivalent checks and confirm the tools with the user.
 
-convey is Python only, so it sets up the Python half. It has no e2e tests, so
-`npm run check:quick` runs the same checks as `npm run check`, and CI installs neither
-Playwright nor its report upload. The two coding-agent hooks are in
-`.claude/settings.json`, which git ignores, so each machine sets them up itself.
+convey's frontend is its web page, written in plain JavaScript modules with no React and
+no TypeScript. So `tsc` reads the JavaScript (`checkJs`), ESLint uses the recommended
+JavaScript rules, and an axe scan in Playwright takes the place of the React
+accessibility rules. The Vitest unit tests are in `tests/page/`, the Playwright tests in
+`tests/e2e/`. The two coding-agent hooks are in `.claude/settings.json`, which git
+ignores, so each machine sets them up itself.
 
 ## Commands
 
 `npm run check` runs all of these and fails if any of them fails:
 
-- Prettier and ESLint for the frontend, using the recommended TypeScript, React Hooks and
-  accessibility rules.
+- Prettier and ESLint for the frontend, using the recommended JavaScript rules, with
+  an axe accessibility scan in the Playwright tests.
 - `ruff format` and `ruff check` for the backend.
 - A maximum cyclomatic complexity of 15 per function, using ESLint's `complexity` rule and
   ruff's `C901` rule.

@@ -7,6 +7,12 @@ useDefault = true
 description = "The local keys file, which git ignores"
 paths = ['''^\.env$''']
 
+# The page's tools install packages and write reports into folders git ignores. The
+# packages hold example keys, so these folders are left out of the scan too.
+[[allowlists]]
+description = "Folders the page's tools write, which git ignores"
+paths = ['''^(?:node_modules|coverage|playwright-report|test-results)/''']
+
 # The match reported is the folder's name, because gitleaks' default settings pass
 # over a match that is a whole path under `/home/`.
 [[rules]]
