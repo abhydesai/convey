@@ -20,3 +20,6 @@ Run this after the review fixes and before the merge.
 ## Mistakes seen once
 
 Add one line per mistake at the end: the date and what went wrong.
+
+- 2026-12-08: a test passed whatever the code did (a glider at the edge checked only
+  that no x was past the largest); see a new test fail without the code it guards.
