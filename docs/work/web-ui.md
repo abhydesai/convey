@@ -67,12 +67,12 @@ cell that fits. There is no zooming or panning.
   answers arrive.
 - **Reset.** Returns to the starting cells at generation 0.
 - **Counters.** The generation as "37 of 100" and the number of alive cells.
-- **Cells text.** A text box, "Open file", "Load", "Save" and "Download". "Load" reads
-  the box's text in the command's `(x, y)` form and replaces the grid's cells. A line
-  that is not a cell shows the command's own message with its line number, and nothing
-  is loaded. A file with any cell outside the grid is not loaded, with a message.
-  "Save" writes the cells shown into the box, sorted by x and then y, and "Download"
-  saves the box as `cells.txt`.
+- **Cells text.** A text box, "Open file", "Load", "Save" and "Download". "Open file"
+  reads the file into the box and loads it. "Load" reads the box's text in the command's
+  `(x, y)` form and replaces the grid's cells. A line that is not a cell shows the
+  command's own message with its line number, and nothing is loaded. A file with any cell
+  outside the grid is not loaded, with a message. "Save" writes the cells shown into the
+  box, sorted by x and then y, and "Download" saves the box as `cells.txt`.
 - **Edge notice.** From the first generation in which a birth outside the grid was
   left out, the page says that the pattern reached the edge and that the command,
   whose grid is far larger, may give a different result from there on.
@@ -107,6 +107,7 @@ cell that fits. There is no zooming or panning.
 | `life-server.js` | The four requests to the server. |
 | `run-loop.js` | Go, pause and speed. |
 | `pattern-palette.js` | The palette and its dragging. |
+| `cells-text.js` | The cells text box and its buttons: Open file, Load, Save and Download. |
 | `main.js` | Connecting the controls to the modules above. |
 
 **One set of rules.** The page computes no generation and parses no cells text. Every
@@ -233,7 +234,7 @@ The documents change in the step that changes the behaviour they describe.
 - [x] 3.3 The patterns palette, placed by dragging or clicking. Proof: in Playwright, a
       dragged glider adds its five cells at the drop cell, and a drop over the edge
       adds none.
-- [ ] 3.4 Cells text and the edge notice. Proof: in Playwright, load a glider, Go to
+- [x] 3.4 Cells text and the edge notice. Proof: in Playwright, load a glider, Go to
       N of 8 and Save; the text equals what `convey --generations 8` prints for the
       same input. Bad text shows the command's message. A glider run into the edge
       shows the notice.
@@ -282,5 +283,9 @@ canvas and the page's functions, so its Vitest tests use fake elements), with
 `placePattern` in `grid-state.js` and `drawOutline` in `grid-canvas.js`. A picked
 pattern is unpicked once it is placed, stays picked when it does not fit, and Escape or
 a second click on it unpicks it. The e2e helpers that read the canvas are in
-`tests/e2e/canvas-cells.js`; since "Gosper glider gun" starts with "Go", tests find the Go
-button and the Glider by exact name.
+`tests/e2e/canvas-cells.js`; since "Gosper glider gun" starts with "Go", tests find the
+Go button and the Glider by exact name. Step 3.4 added `cells-text.js`
+(`createCellsText`, given the page's functions and the two requests added to
+`life-server.js`, so its Vitest tests use fakes) and the edge notice, shown while
+`state.bornOutside` holds. Its Playwright test runs `uv run convey --generations 8` to
+compare the saved text.

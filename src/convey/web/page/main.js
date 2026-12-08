@@ -1,6 +1,6 @@
 // Connecting the page's controls to the modules: the setting inputs, drawing on the
-// grid, the counters, Step, Go, Reset and Clear. Playwright's tests in tests/e2e cover
-// this file.
+// grid, the palette, the cells text, the counters, the edge notice, Step, Go, Reset and
+// Clear. Playwright's tests in tests/e2e cover this file.
 //
 // The setting inputs' checks and the handling of a failed request cover the normal ways
 // they go wrong (a number out of range, text that is not a number, a server that
@@ -22,7 +22,13 @@ import {
   setGenerations,
   toggleCell,
 } from "./grid-state.js";
-import { fetchNextGeneration, fetchSetup } from "./life-server.js";
+import { createCellsText } from "./cells-text.js";
+import {
+  fetchNextGeneration,
+  fetchReadCells,
+  fetchSetup,
+  fetchWriteCells,
+} from "./life-server.js";
 import { createPalette } from "./pattern-palette.js";
 import { createRunLoop } from "./run-loop.js";
 
@@ -56,6 +62,7 @@ let fit;
 let speed;
 let stepping = false;
 let palette;
+let cellsText;
 // The cells of the outline of a pattern being placed, or null when there is none.
 let outlined = null;
 const loop = createRunLoop({
@@ -153,6 +160,8 @@ function show(next) {
   inputs.width.disabled = running;
   inputs.height.disabled = running;
   palette?.setEnabled(!running);
+  cellsText?.setEnabled(!running);
+  byId("edge-notice").hidden = !state.bornOutside;
 }
 
 /** Return the cell under a pointer event, or null when it is outside the grid. */
@@ -304,6 +313,24 @@ async function start() {
     inputs[name].value = limits[name].start;
   }
   speed = limits.speed.start;
+  cellsText = createCellsText(
+    {
+      box: byId("cells-box"),
+      file: byId("cells-file"),
+      open: byId("open-file"),
+      load: byId("load"),
+      save: byId("save"),
+      download: byId("download"),
+    },
+    {
+      state: () => state,
+      show,
+      say: (text) => (message.textContent = text),
+      editable: () => !loop.isRunning(),
+      readCells: fetchReadCells,
+      writeCells: fetchWriteCells,
+    },
+  );
   palette = createPalette(byId("patterns"), patterns, canvas, {
     cellUnder,
     outline,

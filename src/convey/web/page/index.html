@@ -53,6 +53,26 @@
           <input id="height" type="number" inputmode="numeric" />
         </fieldset>
 
+        <fieldset class="cells-text">
+          <legend>Cells as text</legend>
+          <label for="cells-box" class="hint"
+            >One <code>(x, y)</code> per line, as the convey command reads them.</label
+          >
+          <textarea id="cells-box" rows="6" spellcheck="false"></textarea>
+          <input id="cells-file" type="file" accept=".txt,text/plain" hidden />
+          <div class="buttons">
+            <button type="button" id="open-file" class="quiet">Open file</button>
+            <button type="button" id="load" class="quiet">Load</button>
+            <button type="button" id="save" class="quiet">Save</button>
+            <button type="button" id="download" class="quiet">Download</button>
+          </div>
+        </fieldset>
+
+        <p id="edge-notice" class="notice" role="status" hidden>
+          The pattern reached the edge of the grid. Births outside it are left out, so
+          from here on the convey command, whose grid is far larger, may give a different
+          result.
+        </p>
         <p id="message" class="message" role="status" aria-live="polite"></p>
       </div>
     </main>
