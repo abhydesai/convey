@@ -20,6 +20,12 @@ function reason(error) {
 export function createCellsText(elements, page) {
   const { box, file, open, load, save, download } = elements;
 
+  /** Return whether an answer for the `sent` state may still change the page: the
+   * cells have not changed since, and no run has started. */
+  function mayShowAnswer(sent) {
+    return page.state().version === sent.version && page.editable();
+  }
+
   /** Replace the grid's cells with the box's text, unless the cells change meanwhile. */
   async function loadText() {
     if (!page.editable()) return;
@@ -27,9 +33,9 @@ export function createCellsText(elements, page) {
     page.say("");
     try {
       const { cells } = await page.readCells(sent.width, sent.height, box.value);
-      if (page.state().version === sent.version) page.show(replaceCells(sent, cells));
+      if (mayShowAnswer(sent)) page.show(replaceCells(sent, cells));
     } catch (error) {
-      if (page.state().version === sent.version) {
+      if (mayShowAnswer(sent)) {
         page.say(`Nothing was loaded: ${reason(error)}`);
       }
     }
@@ -49,9 +55,14 @@ export function createCellsText(elements, page) {
   async function openFile() {
     const chosen = file.files?.[0];
     if (!chosen) return;
-    box.value = await chosen.text();
-    // Choosing the same file again later fires another change.
+    // Cleared now, so choosing the same file again later fires another change.
     file.value = "";
+    try {
+      box.value = await chosen.text();
+    } catch (error) {
+      page.say(`The file could not be read: ${reason(error)}`);
+      return;
+    }
     await loadText();
   }
 

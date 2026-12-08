@@ -121,4 +121,22 @@ describe("cells text", () => {
     expect(elements.box.value).toBe("(5, 6)\n");
     expect(page.answers).toHaveLength(1);
   });
+
+  it("a Load answer that arrives once a run has started changes nothing", async () => {
+    const { elements, page } = fakeCellsText();
+    elements.load.fire("click");
+    page.editing = false;
+    page.answers[0].resolve({ cells: [[2, 3]] });
+    await settle();
+    expect(page.shown.cells.size).toBe(0);
+  });
+
+  it("a file that cannot be read says so and loads nothing", async () => {
+    const { elements, page } = fakeCellsText();
+    elements.file.files = [{ text: async () => Promise.reject(new Error("gone")) }];
+    elements.file.fire("change");
+    await settle();
+    expect(page.said.at(-1)).toBe("The file could not be read: gone");
+    expect(page.answers).toHaveLength(0);
+  });
 });
