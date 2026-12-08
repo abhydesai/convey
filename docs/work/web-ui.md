@@ -262,9 +262,10 @@ every refusal raised as a ValueError for the server to answer with 400. Step 2.3
 server serves only files directly in `page/`, by exact name. Step 3.1 went in three
 pull requests. Part 1 (PR 11) added `grid-state.js` (cells as "x,y" strings in a Set;
 each change gets a new `version`) and `grid-canvas.js` (`fitGrid`, `cellAt`,
-`cellsOnLine`, `drawGrid`), with their Vitest tests, and removed Vitest's `passWithNoTests`. Part 2 (PR 12) took
-PR 11's review points: a drag's line (`cellsOnLine`) covers every cell it crosses, the
-same both ways, and `paintCells` paints a drag's cells at once. Part 3 added the page
+`cellsOnLine`, `drawGrid`), with their Vitest tests, and removed Vitest's
+`passWithNoTests`. Part 2 (PR 12) took PR 11's review points: a drag's line
+(`cellsOnLine`) covers every cell it crosses, the same both ways, and `paintCells`
+paints a drag's cells at once. Part 3 added the page
 (`index.html`, `page.css`, `life-server.js`, `main.js`) with the size inputs, drawing,
 the counters and Step, the Playwright tests in `tests/e2e/grid-page.spec.js`, and
 removed Playwright's `--pass-with-no-tests`. Playwright starts the server itself on port
