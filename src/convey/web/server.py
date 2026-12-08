@@ -9,6 +9,7 @@ possible input.
 import argparse
 import json
 import sys
+import threading
 import webbrowser
 from collections.abc import Sequence
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -72,7 +73,7 @@ class PageRequestHandler(BaseHTTPRequestHandler):
         if length > LARGEST_BODY:
             self._send_json(413, {"error": "The request is larger than 8 megabytes."})
             return
-        content_type = self.headers.get("Content-Type", "").split(";")[0].strip()
+        content_type = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
         if content_type != "application/json":
             self._send_json(415, {"error": "The request must be application/json."})
             return
@@ -111,6 +112,14 @@ class PageRequestHandler(BaseHTTPRequestHandler):
         """Print nothing for each request; a run sends many."""
 
 
+def open_browser(address: str) -> None:
+    """Open the address in the default browser; the printed address works without it."""
+    try:
+        webbrowser.open(address)
+    except webbrowser.Error:
+        pass
+
+
 def make_server(port: int) -> ThreadingHTTPServer:
     """Return the server bound to 127.0.0.1 on `port`, or on a free port for 0."""
     server = ThreadingHTTPServer(("127.0.0.1", port), PageRequestHandler)
@@ -139,7 +148,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return ERROR_EXIT_CODE
     address = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"convey-web: the page is at {address} (Ctrl-C stops it)", flush=True)
-    webbrowser.open(address)
+    # Some launchers wait for the browser to close, so the server must not wait on it.
+    threading.Thread(target=open_browser, args=(address,), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
