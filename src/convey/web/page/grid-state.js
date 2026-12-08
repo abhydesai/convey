@@ -17,7 +17,8 @@ function withCells(state, cells, changes) {
 
 /** Return the state after an edit: the cells shown become the start, at generation 0. */
 function edited(state, cells, changes = {}) {
-  return withCells(state, cells, { ...changes, start: cells, generation: 0 });
+  const start = { start: cells, generation: 0, bornOutside: false };
+  return withCells(state, cells, { ...changes, ...start });
 }
 
 // Create an empty grid of the given size, to run for `generations` generations.
@@ -26,6 +27,7 @@ export function createState(width, height, generations) {
   return withCells({ width, height, generations }, cells, {
     start: cells,
     generation: 0,
+    bornOutside: false,
   });
 }
 
@@ -62,18 +64,19 @@ export function resizeGrid(state, width, height) {
   return { state: next, removed: state.cells.size - kept.length };
 }
 
-// Show the next generation's cells, as the server answered them.
+// Show the next generation's cells, as the server answered them. Once a birth outside
+// the grid is dropped, `bornOutside` stays true until a reset or an edit.
 export function applyGeneration(state, pairs, bornOutside) {
   const cells = new Set(pairs.map(([x, y]) => cellKey(x, y)));
   return withCells(state, cells, {
     generation: state.generation + 1,
-    bornOutside,
+    bornOutside: state.bornOutside || bornOutside,
   });
 }
 
 // Return to the starting cells at generation 0.
 export function resetToStart(state) {
-  return withCells(state, state.start, { generation: 0 });
+  return withCells(state, state.start, { generation: 0, bornOutside: false });
 }
 
 // Return the cells as [x, y] pairs, sorted by x and then by y.

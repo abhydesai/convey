@@ -58,6 +58,16 @@ describe("grid state", () => {
     expect(cellList(state)).toEqual(blinker);
   });
 
+  it("a dropped birth stays reported until a reset or an edit", () => {
+    let state = replaceCells(createState(10, 10, 100), blinker);
+    expect(state.bornOutside).toBe(false);
+    state = applyGeneration(state, blinker, true);
+    state = applyGeneration(state, blinker, false);
+    expect(state.bornOutside).toBe(true);
+    expect(resetToStart(state).bornOutside).toBe(false);
+    expect(toggleCell(state, 1, 1).bornOutside).toBe(false);
+  });
+
   it("clear leaves no cells", () => {
     expect(cellList(clearCells(twoGenerationsOn(blinker)))).toEqual([]);
   });

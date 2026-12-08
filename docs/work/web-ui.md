@@ -268,6 +268,8 @@ tests, and the removal of `--pass-with-no-tests`. Its design: light mode is ink
 (#1F2F5C) on cool graph paper (#EEF2F5, lines #C9D4DD), dark mode a blueprint
 (#141B24, lines #26323F, cells #9FD0F0); one sans family with tabular figures for the
 counters; the grid fills the window with one quiet control column beside it, below it
-on narrow screens. Playwright should start the server with
+on narrow screens. A drag in `main.js` starts with `toggleCell`, then
+`paintCell`s the cells it passes, so the edit always sets generation 0. Playwright
+should start the server with
 `uv run python -c "from convey.web.server import make_server; ..."` so no browser
 opens.

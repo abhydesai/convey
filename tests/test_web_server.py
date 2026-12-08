@@ -1,5 +1,6 @@
 """Tests of the convey-web server, started on a free port inside each test."""
 
+import argparse
 import http.client
 import json
 import subprocess
@@ -14,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from convey.web.server import main, make_server, open_browser
+from convey.web.server import main, make_server, open_browser, parse_port
 
 REPO = Path(__file__).resolve().parent.parent
 PAGE = REPO / "src" / "convey" / "web" / "page"
@@ -210,7 +211,7 @@ def test_the_command_prints_the_address_opens_it_and_stops_on_ctrl_c(
     assert opened[0] in capsys.readouterr().out
 
 
-def test_a_browser_that_cannot_be_opened_leaves_the_server_running(
+def test_a_browser_that_cannot_be_opened_raises_no_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def refuse(address: str) -> None:
@@ -227,3 +228,9 @@ def test_the_command_reports_a_port_in_use(capsys: pytest.CaptureFixture[str]) -
     finally:
         taken.server_close()
     assert capsys.readouterr().err.startswith("convey-web: ")
+
+
+@pytest.mark.parametrize("text", ["0", "65536", "-1", "eighty"])
+def test_a_port_outside_1_to_65535_is_refused(text: str) -> None:
+    with pytest.raises(argparse.ArgumentTypeError):
+        parse_port(text)
