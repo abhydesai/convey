@@ -6,6 +6,7 @@ import {
   clearCells,
   createState,
   paintCell,
+  paintCells,
   replaceCells,
   resetToStart,
   resizeGrid,
@@ -41,6 +42,15 @@ describe("grid state", () => {
       (s) => toggleCell(s, 3, 3),
       (s) => paintCell(s, 3, 3, true),
       (s) => paintCell(s, 1, 1, false),
+      (s) =>
+        paintCells(
+          s,
+          [
+            [7, 7],
+            [8, 8],
+          ],
+          true,
+        ),
       (s) => clearCells(s),
       (s) => replaceCells(s, [[2, 2]]),
       (s) => resizeGrid(s, 20, 30).state,
@@ -92,18 +102,59 @@ describe("grid state", () => {
     expect(paintCell(state, 4, 5, true)).toBe(state);
   });
 
-  it("making the grid smaller removes the cells outside and says how many", () => {
-    const state = replaceCells(createState(10, 10, 100), [
-      [1, 1],
-      [9, 1],
-      [1, 9],
+  it("painting several cells sets each and keeps the state when none changes", () => {
+    const state = replaceCells(createState(10, 10, 100), blinker);
+    const painted = paintCells(
+      state,
+      [
+        [4, 5],
+        [1, 1],
+        [2, 1],
+      ],
+      true,
+    );
+    expect(cellList(painted)).toEqual([[1, 1], [2, 1], ...blinker]);
+    expect(
+      cellList(
+        paintCells(
+          painted,
+          [
+            [1, 1],
+            [5, 5],
+          ],
+          false,
+        ),
+      ),
+    ).toEqual([
+      [2, 1],
+      [4, 5],
+      [6, 5],
     ]);
-    const { state: smaller, removed } = resizeGrid(state, 9, 10);
-    expect(removed).toBe(1);
-    expect([smaller.width, smaller.height]).toEqual([9, 10]);
+    expect(
+      paintCells(
+        state,
+        [
+          [4, 5],
+          [6, 5],
+        ],
+        true,
+      ),
+    ).toBe(state);
+  });
+
+  it("making the grid smaller removes the cells outside and says how many", () => {
+    const state = replaceCells(createState(20, 20, 100), [
+      [1, 1],
+      [15, 1],
+      [1, 12],
+      [14, 11],
+    ]);
+    const { state: smaller, removed } = resizeGrid(state, 15, 12);
+    expect(removed).toBe(2);
+    expect([smaller.width, smaller.height]).toEqual([15, 12]);
     expect(cellList(smaller)).toEqual([
       [1, 1],
-      [1, 9],
+      [14, 11],
     ]);
   });
 

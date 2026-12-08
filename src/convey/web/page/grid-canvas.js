@@ -24,13 +24,31 @@ export function cellAt(fit, px, py) {
   return [x, y];
 }
 
-// Return every cell on the straight line from one cell to another, both included.
+// Return every cell the straight line between two cells' centres passes through,
+// both ends included, as a path in which each cell shares a side with the one before.
+// Where the line passes exactly through a corner, the path crosses the y border first,
+// walking from the end with the smaller x (then smaller y), so a drag and its reverse
+// cover the same cells.
 export function cellsOnLine([x0, y0], [x1, y1]) {
-  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-  const cells = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = steps === 0 ? 0 : i / steps;
-    cells.push([Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t)]);
+  if (x1 < x0 || (x1 === x0 && y1 < y0)) return cellsOnLine([x1, y1], [x0, y0]).reverse();
+  const dx = Math.abs(x1 - x0);
+  const dy = Math.abs(y1 - y0);
+  const sx = Math.sign(x1 - x0);
+  const sy = Math.sign(y1 - y0);
+  let [x, y] = [x0, y0];
+  const cells = [[x, y]];
+  // ix and iy count the cell borders crossed in x and y. The next border in x lies
+  // (1 + 2 ix) / 2dx along the line and the next in y (1 + 2 iy) / 2dy; cross the
+  // nearer one, compared without division.
+  for (let ix = 0, iy = 0; ix < dx || iy < dy;) {
+    if ((1 + 2 * ix) * dy < (1 + 2 * iy) * dx) {
+      x += sx;
+      ix += 1;
+    } else {
+      y += sy;
+      iy += 1;
+    }
+    cells.push([x, y]);
   }
   return cells;
 }

@@ -42,9 +42,20 @@ export function toggleCell(state, x, y) {
 
 // Set one cell alive or dead, as a drag paints it; an unchanged cell keeps the state.
 export function paintCell(state, x, y, alive) {
-  const key = cellKey(x, y);
-  if (state.cells.has(key) === alive) return state;
-  return toggleCell(state, x, y);
+  return paintCells(state, [[x, y]], alive);
+}
+
+// Set the [x, y] cells given alive or dead, with one copy of the cells for them all.
+// When none of them changes, the state is kept as it is.
+export function paintCells(state, pairs, alive) {
+  const keys = pairs.map(([x, y]) => cellKey(x, y));
+  if (keys.every((key) => state.cells.has(key) === alive)) return state;
+  const cells = new Set(state.cells);
+  for (const key of keys) {
+    if (alive) cells.add(key);
+    else cells.delete(key);
+  }
+  return edited(state, cells);
 }
 
 // Empty the grid.
