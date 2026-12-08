@@ -84,6 +84,11 @@ def test_read_cells_refuses_bad_text_with_the_command_message(text: str) -> None
     assert str(page_error.value) == str(command_error.value)
 
 
+def test_read_cells_refuses_text_that_is_not_a_string() -> None:
+    with pytest.raises(ValueError, match="text must be a string"):
+        json_api.answer_read_cells({"width": 10, "height": 10, "text": ["(1, 1)"]})
+
+
 def test_read_cells_refuses_a_file_with_a_cell_outside_the_grid() -> None:
     body = {"width": 10, "height": 10, "text": "(1, 1)\n(3, 10)\n"}
     with pytest.raises(ValueError, match=r"\(3, 10\) is outside the grid"):

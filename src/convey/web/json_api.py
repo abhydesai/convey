@@ -79,7 +79,7 @@ def answer_setup() -> dict[str, Any]:
 
 
 def answer_next_generation(body: Any) -> dict[str, Any]:
-    """Answer POST /api/next-generation: the next cells and whether a birth was dropped."""
+    """Answer POST /api/next-generation: the next cells, and whether a birth was lost."""
     fields = _fields(body, ("width", "height", "cells"))
     width, height = _sized_grid(fields)
     cells = _cells(fields["cells"])
