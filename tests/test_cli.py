@@ -55,6 +55,14 @@ def test_each_input_or_argument_error_exits_with_code_2_and_no_output(
     assert err
 
 
+def test_a_file_that_starts_with_a_byte_order_mark_is_read(
+    tmp_path: Path, capsys: Capture
+) -> None:
+    path = tmp_path / "cells.txt"
+    path.write_bytes(b"\xef\xbb\xbf(0, 0)\r\n(0, 1)\r\n")
+    assert run_command([str(path), "-g", "0"], capsys) == (0, "(0, 0)\n(0, 1)\n", "")
+
+
 def test_a_file_that_cannot_be_read_exits_with_code_2_and_no_output(
     tmp_path: Path, capsys: Capture
 ) -> None:

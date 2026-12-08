@@ -11,7 +11,11 @@ ERROR_EXIT_CODE = 2
 
 
 def parse_generations(text: str) -> int:
-    """Read the number of generations, a whole number of 0 or more."""
+    """Read the number of generations, a whole number of 0 or more.
+
+    This covers the normal ways the number goes wrong (not a whole number, below 0); it
+    does not try to cover every possible input.
+    """
     try:
         generations = int(text)
     except ValueError:
@@ -50,7 +54,9 @@ def read_input(file: str | None) -> frozenset[Cell]:
     try:
         if file is None:
             return read_cells(sys.stdin)
-        with open(file, encoding="utf-8") as lines:
+        # utf-8-sig also reads a file that starts with the byte order mark some editors
+        # write.
+        with open(file, encoding="utf-8-sig") as lines:
             return read_cells(lines)
     except UnicodeDecodeError:
         raise OSError(f"{file or 'standard input'}: not text") from None
