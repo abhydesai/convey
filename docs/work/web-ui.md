@@ -139,7 +139,7 @@ cell is a pair of whole numbers inside the 64-bit range.
 
 | Refused when | Status |
 |---|---|
-| The body is not JSON of the route's shape, a size is outside the limits, or a cell is outside the grid | 400 |
+| The body is not JSON of the route's shape, a size is outside the limits, a cell is outside the grid, or a coordinate is outside the 64-bit range | 400 |
 | The request's `Host` is not `127.0.0.1` or `localhost` with the server's port | 403 |
 | The path is not a route above or a file of the page | 404 |
 | The body is larger than 8 megabytes | 413 |

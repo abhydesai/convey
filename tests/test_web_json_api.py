@@ -1,12 +1,11 @@
 """Tests of the page's requests, answered by plain functions without a server."""
 
-import io
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from convey.cell_text import CellTextError, format_cells, read_cells
+from convey.cell_text import CellTextError, format_cells
 from convey.cli import main, read_input
 from convey.web import json_api
 from convey.web.patterns import PATTERNS
@@ -28,6 +27,12 @@ def test_next_generation_answers_the_next_cells_and_no_dropped_birth() -> None:
         "cells": [[0, 1], [1, 2], [1, 3], [2, 1], [2, 2]],
         "born_outside": False,
     }
+
+
+def test_next_generation_keeps_width_and_height_apart_on_a_grid_10_by_12() -> None:
+    body = {"width": 10, "height": 12, "cells": [[1, 11], [2, 11], [3, 11]]}
+    answer = json_api.answer_next_generation(body)
+    assert answer == {"cells": [[2, 10], [2, 11]], "born_outside": True}
 
 
 def test_next_generation_reports_a_birth_dropped_at_the_edge() -> None:
@@ -106,11 +111,22 @@ def test_read_cells_gives_what_the_command_reads_from_a_file(
 
 
 @pytest.mark.parametrize(
-    "text", ["(1, 1)\n(1 2)\n", "(1, 1)\n\n(99999999999999999999, 0)\n", "x\n"]
+    "text",
+    [
+        "(1, 1)\n(1 2)\n",
+        "(1, 1)\n\n(99999999999999999999, 0)\n",
+        "x\n",
+        "(1, 1)\r\n\r\n(1 2)\r\n",
+        "(1, 1)\r(1 2)\r",
+    ],
 )
-def test_read_cells_refuses_bad_text_with_the_command_message(text: str) -> None:
+def test_read_cells_refuses_bad_text_with_the_command_message(
+    text: str, tmp_path: Path
+) -> None:
+    path = tmp_path / "cells.txt"
+    path.write_bytes(text.encode("utf-8"))
     with pytest.raises(CellTextError) as command_error:
-        read_cells(io.StringIO(text))
+        read_input(str(path))
     with pytest.raises(ValueError) as page_error:
         json_api.answer_read_cells({"width": 10, "height": 10, "text": text})
     assert str(page_error.value) == str(command_error.value)
