@@ -33,3 +33,11 @@ def step(alive: AbstractSet[Cell]) -> frozenset[Cell]:
         for cell, count in counts.items()
         if count == 3 or (count == 2 and cell in alive)
     )
+
+
+def run(alive: AbstractSet[Cell], generations: int) -> frozenset[Cell]:
+    """Return the alive cells after `generations` generations from `alive`."""
+    current = frozenset(alive)
+    for _ in range(generations):
+        current = step(current)
+    return current

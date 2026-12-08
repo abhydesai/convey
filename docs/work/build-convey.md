@@ -37,9 +37,9 @@ checks passing.
 
 **Stage 1: the rules**
 
-- [ ] `life.py`: `step`, with the rule tests.
-- [ ] The edge and corner tests for `step`.
-- [ ] `run`, with the glider test over several generations.
+- [x] `life.py`: `step`, with the rule tests.
+- [x] The edge and corner tests for `step`.
+- [x] `run`, with the glider test over several generations.
 
 **Stage 2: the command with list output**
 
@@ -79,4 +79,4 @@ None.
 
 ## Notes for the next session
 
-Stage 0 is done. Start at stage 1.
+Stages 0 and 1 are done. Start at stage 2.
