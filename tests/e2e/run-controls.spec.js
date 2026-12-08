@@ -65,10 +65,34 @@ test("N lowered to the generation shown while Step is out drops the answer", asy
   await page.getByRole("button", { name: "Step" }).click();
   await expect.poll(() => held.length).toBe(1);
   await setInput(page, "generations", "1");
+  const finished = page.waitForEvent("requestfinished");
   await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
+  await finished;
+  // Two frames give the page time to handle the answer before the checks.
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+  }
   await expect(page.locator("#generation-counter")).toHaveText("1 of 1");
-  await expect(page.getByRole("button", { name: "Step" })).toBeDisabled();
-  await expect(page.locator("#alive-counter")).toHaveText("3");
+  expect(await shownCells(page)).toEqual([
+    [5, 4],
+    [5, 5],
+    [5, 6],
+  ]);
+});
+
+test("a Step that fails after N was lowered to the generation shown says so", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  const held = [];
+  await page.route("**/api/next-generation", (route) => held.push(route));
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect.poll(() => held.length).toBe(1);
+  await setInput(page, "generations", "1");
+  await held[0].fulfill({ status: 500, json: { error: "Something broke." } });
+  await expect(page.locator("#message")).toContainText("Something broke.");
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 1");
 });
 
 test("Go shows Pause at once, and an answer after Reset changes nothing", async ({

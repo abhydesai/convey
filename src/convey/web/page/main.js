@@ -155,7 +155,7 @@ function endDrag(event) {
 }
 
 /** Return whether an answer for the `sent` state may still be shown. */
-function current(sent) {
+function mayShowAnswer(sent) {
   return state.version === sent.version && state.generation < state.generations;
 }
 
@@ -169,7 +169,7 @@ async function step() {
     const answer = await fetchNextGeneration(sent.width, sent.height, cellList(sent));
     stepping = false;
     // An edit, or N lowered to the generation shown, since the request drops the answer.
-    if (current(sent)) {
+    if (mayShowAnswer(sent)) {
       show(applyGeneration(state, answer.cells, answer.born_outside));
     } else {
       show(state);
@@ -177,7 +177,8 @@ async function step() {
   } catch (error) {
     stepping = false;
     // A failure for cells edited since the request changes nothing, as an answer would.
-    if (current(sent)) {
+    // One after N was lowered to the generation shown is still reported.
+    if (state.version === sent.version) {
       message.textContent = `The next generation could not be computed: ${reason(error)}`;
     }
     show(state);
