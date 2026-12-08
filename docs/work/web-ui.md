@@ -1,6 +1,6 @@
 # Web UI
 
-Status: planned
+Status: building
 
 ## What and why
 
@@ -204,7 +204,7 @@ The documents change in the step that changes the behaviour they describe.
 
 **Stage 1: the page's checks**
 
-- [ ] 1.1 Prettier, ESLint, `tsc --checkJs`, Vitest and Playwright with axe in
+- [x] 1.1 Prettier, ESLint, `tsc --checkJs`, Vitest and Playwright with axe in
       `npm run check` and in CI, with `check:quick` leaving out Playwright. Proof: CI
       passes on this change alone, and an unformatted file fails locally.
 
@@ -247,6 +247,6 @@ None.
 
 ## Notes for the next session
 
-Planning is done and the build has not started. This file and the decisions were
-committed on the branch `build/1.1-page-checks`. Step 1.1 continues on that branch, so
-its pull request carries them to `main`.
+Step 1.1 set up the page's checks: the Vitest tests go in `tests/page/`, the Playwright
+tests in `tests/e2e/`, and the page's files in `src/convey/web/page/`. Both test runners
+pass while they have no tests. Step 2.1 is next.

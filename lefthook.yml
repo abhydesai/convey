@@ -7,6 +7,10 @@ pre-commit:
       glob: "*.py"
       run: uv run ruff format {staged_files} && uv run ruff check --fix {staged_files}
       stage_fixed: true
+    1_format_page:
+      glob: "*.{js,css,html,json}"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
     2_lint:
       run: npm run --silent lint
     3_types:

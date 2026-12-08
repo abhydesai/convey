@@ -32,7 +32,19 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.2
 
-      - name: Run the checks
+      - name: Install the tools and Playwright's Chromium
         run: |
           uv sync --locked
-          npm run check
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the checks
+        run: npm run check
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore

@@ -2,12 +2,26 @@
   "name": "convey",
   "private": true,
   "scripts": {
-    "format": "uv run ruff format . && uv run ruff check --fix .",
-    "lint": "uv run ruff format --check . && uv run ruff check .",
-    "types": "uv run ty check",
+    "format": "uv run ruff format . && uv run ruff check --fix . && prettier --write .",
+    "lint": "uv run ruff format --check . && uv run ruff check . && prettier --check . && eslint .",
+    "types": "uv run ty check && tsc -p tsconfig.json",
     "secrets": "gitleaks dir . --no-banner",
-    "test": "uv run pytest",
-    "check": "npm run lint && npm run types && npm run secrets && npm test",
-    "check:quick": "npm run check"
-  }
+    "test": "uv run pytest && vitest run --coverage",
+    "e2e": "playwright test --pass-with-no-tests",
+    "check": "npm run check:quick && npm run e2e",
+    "check:quick": "npm run lint && npm run types && npm run secrets && npm test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
 }

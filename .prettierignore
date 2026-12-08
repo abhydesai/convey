@@ -1,0 +1,9 @@
+# Prettier formats the page's HTML, CSS and JavaScript and the tools' configuration.
+# The documents, the workflows and the Python files keep their own formats.
+*.md
+*.yaml
+*.yml
+*.toml
+*.py
+package-lock.json
+uv.lock
