@@ -54,7 +54,7 @@ export function createRunLoop(page) {
         if (shown.generation >= shown.generations) break;
         // The answer goes on the state shown, so a change to N made meanwhile is kept.
         page.show(applyGeneration(shown, answer.cells, answer.born_outside));
-        if (shown.generation + 1 >= page.current().generations) break;
+        if (page.current().generation >= page.current().generations) break;
         // A server slower than the speed sets the pace; then no wait is added.
         const wait = 1000 / page.speed() - (page.now() - started);
         if (wait > 0) await page.sleep(wait);

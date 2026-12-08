@@ -125,6 +125,8 @@ test("a drag started before Go stops painting once the run starts", async ({ pag
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.mouse.move(to.x, to.y, { steps: 3 });
   await page.mouse.up();
+  // The blinker far away never reaches row 20, so any cell there was painted.
+  const painted = (await shownCells(page)).filter(([x, y]) => y === 20 && x > 20);
+  expect(painted).toEqual([]);
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  await expect(page.locator("#generation-counter")).not.toHaveText("0 of 100");
 });
