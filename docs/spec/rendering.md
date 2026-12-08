@@ -1,8 +1,9 @@
 # Rendering
 
 With `--render`, the alive cells of the last generation are split into groups and each
-group is drawn as its own picture: `#` for an alive cell, `.` for a dead one. In a
-picture, x grows to the right and y grows downward, as in the common Life file formats.
+group is drawn as its own picture: `#` for an alive cell of the group, `.` for any other
+cell. In a picture, x grows to the right and y grows downward, as in the common Life
+file formats.
 
 ## Groups
 

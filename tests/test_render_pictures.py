@@ -44,3 +44,11 @@ def test_a_group_one_cell_over_the_height_limit_is_listed_instead() -> None:
 
 def test_no_alive_cells_prints_a_message() -> None:
     assert render_groups(set()) == "no alive cells\n"
+
+
+def test_an_alive_cell_of_another_group_inside_the_rectangle_is_drawn_as_dead() -> None:
+    lone = {(0, 0)}
+    chain = {(0, 50), (8, 42), (16, 34), (24, 26), (32, 18), (40, 10), (48, 2), (50, 0)}
+    pictures = render_groups(lone | chain).split("\n\n")
+    chain_rows = pictures[1].splitlines()[1:]
+    assert chain_rows[0] == "." * 50 + "#"
