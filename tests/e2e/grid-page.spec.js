@@ -98,6 +98,60 @@ test("Step shows exactly the cells the server answers (rule 3)", async ({ page }
   await expect(page.locator("#alive-counter")).toHaveText("1");
 });
 
+test("an answer for cells edited since the request is dropped", async ({ page }) => {
+  /** @type {(value?: unknown) => void} */
+  let answer = () => {};
+  const answered = new Promise((resolve) => (answer = resolve));
+  await page.route("**/api/next-generation", async (route) => {
+    await answered;
+    await route.fulfill({ json: { cells: [[7, 3]], born_outside: false } });
+  });
+  await clickCell(page, 4, 5);
+  await page.getByRole("button", { name: "Step" }).click();
+  await clickCell(page, 1, 1);
+  answer();
+  await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
+  await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
+  expect(await shownCells(page)).toEqual([
+    [1, 1],
+    [4, 5],
+  ]);
+});
+
+test("a failed Step says why and leaves the cells as they were", async ({ page }) => {
+  await page.route("**/api/next-generation", (route) =>
+    route.fulfill({ status: 500, json: { error: "Something broke." } }),
+  );
+  await clickCell(page, 4, 5);
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#message")).toContainText("Something broke.");
+  await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
+  await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
+  expect(await shownCells(page)).toEqual([[4, 5]]);
+});
+
+test("a drag that leaves the grid paints again only where it comes back", async ({
+  page,
+}) => {
+  const from = await cellPoint(page, 97, 2);
+  const to = await cellPoint(page, 98, 40);
+  // Two cells' width beyond the grid's right edge, at the rows of the two ends.
+  const outsideFrom = await cellPoint(page, 102, 2);
+  const outsideTo = await cellPoint(page, 102, 40);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(outsideFrom.x, outsideFrom.y);
+  await page.mouse.move(outsideTo.x, outsideTo.y);
+  await page.mouse.move(to.x, to.y);
+  await page.mouse.up();
+  // Each move is one step, so the cells painted are the first and the re-entry one,
+  // and none of the edge cells between rows 2 and 40.
+  expect(await shownCells(page)).toEqual([
+    [97, 2],
+    [98, 40],
+  ]);
+});
+
 test("a size outside the limits is refused; a smaller grid says what it removed", async ({
   page,
 }) => {
@@ -106,8 +160,12 @@ test("a size outside the limits is refused; a smaller grid says what it removed"
   await expect(page.locator("#message")).toContainText("from 10 to 500");
   await expect(page.locator("#width")).toHaveValue("100");
   await clickCell(page, 30, 2);
+  await clickCell(page, 3, 60);
   await page.locator("#width").fill("20");
   await page.locator("#width").press("Enter");
+  await expect(page.locator("#message")).toContainText("1 alive cell was outside");
+  await page.locator("#height").fill("50");
+  await page.locator("#height").press("Enter");
   await expect(page.locator("#message")).toContainText("1 alive cell was outside");
   await expect(page.locator("#alive-counter")).toHaveText("0");
 });

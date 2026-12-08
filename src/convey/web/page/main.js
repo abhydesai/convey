@@ -1,5 +1,10 @@
 // Connecting the page's controls to the modules: the size inputs, drawing on the grid,
 // the counters and Step. Playwright's tests in tests/e2e cover this file.
+//
+// The size inputs' checks and the handling of a failed request cover the normal ways
+// they go wrong (a number out of range, text that is not a number, a server that
+// refused or stopped); this is not an adversarial setting, and they do not try to
+// cover every possible input.
 import { cellAt, cellsOnLine, drawGrid, fitGrid } from "./grid-canvas.js";
 import {
   cellKey,
@@ -28,8 +33,9 @@ let limits;
 let state;
 let fit;
 let stepping = false;
-// The drag in progress: the state its cells are painted with and the last cell passed.
-/** @type {{ alive: boolean, last: [number, number] } | null} */
+// The drag in progress: the state its cells are painted with and the last cell passed,
+// or null for `last` while the pointer is outside the grid.
+/** @type {{ alive: boolean, last: [number, number] | null } | null} */
 let drag = null;
 
 /** Return the grid colours from the page's stylesheet, light or dark. */
@@ -75,7 +81,7 @@ function cellUnder(event) {
 
 function startDrag(event) {
   const cell = cellUnder(event);
-  if (cell === null) return;
+  if (cell === null || event.button !== 0 || drag !== null) return;
   canvas.setPointerCapture(event.pointerId);
   message.textContent = "";
   const next = toggleCell(state, cell[0], cell[1]);
@@ -86,9 +92,11 @@ function startDrag(event) {
 function continueDrag(event) {
   if (drag === null) return;
   const cell = cellUnder(event);
-  if (cell === null || (cell[0] === drag.last[0] && cell[1] === drag.last[1])) return;
-  const passed = cellsOnLine(drag.last, cell).slice(1);
+  const last = drag.last;
   drag.last = cell;
+  if (cell === null || (last && cell[0] === last[0] && cell[1] === last[1])) return;
+  // Coming back into the grid, the line starts again at the cell the pointer entered.
+  const passed = last === null ? [cell] : cellsOnLine(last, cell).slice(1);
   show(paintCells(state, passed, drag.alive));
 }
 
@@ -100,6 +108,7 @@ function endDrag() {
 async function step() {
   const sent = state;
   stepping = true;
+  message.textContent = "";
   show(state);
   try {
     const answer = await fetchNextGeneration(sent.width, sent.height, cellList(sent));
@@ -121,6 +130,7 @@ function changeSize(name) {
   const input = sizeInputs[name];
   const { smallest, largest } = limits[name];
   const value = Number(input.value);
+  if (value === state[name]) return;
   if (!Number.isInteger(value) || value < smallest || value > largest) {
     const range = `from ${smallest} to ${largest}`;
     message.textContent = `The ${name} must be a whole number ${range}.`;
