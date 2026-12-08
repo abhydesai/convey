@@ -79,7 +79,4 @@ None.
 
 ## Notes for the next session
 
-Stage 0 is done. Start at stage 1. After the stage 0 pull request merges, turn on
-private vulnerability reporting, which `SECURITY.md` and the issue forms send
-reporters to, and tell the user to check the repo's "Community standards" page and
-to watch the repo with "All activity" to hear of a new security report.
+Stage 0 is done. Start at stage 1.
