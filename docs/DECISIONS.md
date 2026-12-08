@@ -58,3 +58,10 @@ built.
 - Why: the user's choice when the project started. `ai-code-review` reviews each pull
   request, and a pull request has at most 700 changed lines.
 - Rejected or not built: releases in versions, so there is no `CHANGELOG.md`.
+
+### 2026-12-08: The repo has all five community files
+
+- Why: the user's choice when the project started. The code of conduct, the contributing
+  guide, the security policy, the issue forms and the pull request template came from
+  agent-repo-template version 2026-12-06.1.
+- Rejected or not built: none was declined.

@@ -1,6 +1,6 @@
 # Build convey
 
-Status: planned
+Status: in progress
 
 ## What and why
 
@@ -27,13 +27,13 @@ The tests below are what the build has to pass.
 Each step writes its tests first, then the code that passes them. A stage ends with all
 checks passing.
 
-**Stage 0: finish starting the project** (`docs/agents/START.md`, steps 4 to 7)
+**Stage 0: finish starting the project**
 
-- [ ] Create the Python project: `pyproject.toml`, the `src/convey` package, `tests/`.
-- [ ] Set up the checks, the hooks and the CI workflow.
-- [ ] Add the community files that were chosen.
-- [ ] See the `check` job pass once on GitHub.
-- [ ] Delete the start instructions.
+- [x] Create the Python project: `pyproject.toml`, the `src/convey` package, `tests/`.
+- [x] Set up the checks, the hooks and the CI workflow.
+- [x] Add the community files that were chosen.
+- [x] See the `check` job pass once on GitHub.
+- [x] Delete the start instructions.
 
 **Stage 1: the rules**
 
@@ -62,7 +62,7 @@ checks passing.
 
 ## Answers to the start questions
 
-Given on 2026-12-08, for steps 4 to 7 of `docs/agents/START.md`.
+Given on 2026-12-08, for the steps that finished starting the project.
 
 - The repo is public, under the MIT license, at `abhydesai/convey`.
 - Checks: the Python half of the defaults in `docs/agents/CHECKS.md`, run through
@@ -79,4 +79,7 @@ None.
 
 ## Notes for the next session
 
-Planning is done and the build has not started. Start at stage 0.
+Stage 0 is done. Start at stage 1. After the stage 0 pull request merges, turn on
+private vulnerability reporting, which `SECURITY.md` and the issue forms send
+reporters to, and tell the user to check the repo's "Community standards" page and
+to watch the repo with "All activity" to hear of a new security report.

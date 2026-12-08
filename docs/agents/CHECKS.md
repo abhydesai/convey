@@ -7,6 +7,11 @@ These are the default tools for a TypeScript and React frontend with a Python ba
 repo with only a frontend or only a backend sets up only that half. For another stack, set
 up the equivalent checks and confirm the tools with the user.
 
+convey is Python only, so it sets up the Python half. It has no e2e tests, so
+`npm run check:quick` runs the same checks as `npm run check`, and CI installs neither
+Playwright nor its report upload. The two coding-agent hooks are in
+`.claude/settings.json`, which git ignores, so each machine sets them up itself.
+
 ## Commands
 
 `npm run check` runs all of these and fails if any of them fails:
