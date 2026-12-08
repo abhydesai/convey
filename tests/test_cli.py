@@ -81,3 +81,37 @@ def test_standard_input_that_is_not_text_exits_with_code_2_and_no_output(
     code, out, err = run_command(["-g", "1"], capsys)
     assert (code, out) == (2, "")
     assert "standard input" in err
+
+
+SAMPLE_INPUT = """\
+(0, 1)
+(1, 2)
+(2, 0)
+(2, 1)
+(2, 2)
+(-2000000000000, -2000000000000)
+(-2000000000001, -2000000000001)
+(3000000000000, 3000000000000)
+(3000000000000, 3000000000001)
+(3000000000001, 3000000000000)
+(3000000000001, 3000000000001)
+"""
+
+SAMPLE_OUTPUT = """\
+(1, 0)
+(1, 2)
+(2, 1)
+(2, 2)
+(3, 1)
+(3000000000000, 3000000000000)
+(3000000000000, 3000000000001)
+(3000000000001, 3000000000000)
+(3000000000001, 3000000000001)
+"""
+
+
+def test_one_generation_of_the_spec_sample_gives_the_spec_output(
+    monkeypatch: pytest.MonkeyPatch, capsys: Capture
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(SAMPLE_INPUT))
+    assert run_command(["--generations", "1"], capsys) == (0, SAMPLE_OUTPUT, "")

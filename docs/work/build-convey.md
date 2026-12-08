@@ -43,10 +43,10 @@ checks passing.
 
 **Stage 2: the command with list output**
 
-- [ ] `cell_text.py`: reading cells, with the input tests.
-- [ ] `cell_text.py`: writing the list, with the list output test.
-- [ ] `cli.py`: arguments, file and standard input, the error cases.
-- [ ] The sample test, run through the command.
+- [x] `cell_text.py`: reading cells, with the input tests.
+- [x] `cell_text.py`: writing the list, with the list output test.
+- [x] `cli.py`: arguments, file and standard input, the error cases.
+- [x] The sample test, run through the command.
 
 **Stage 3: rendering**
 
@@ -79,5 +79,5 @@ None.
 
 ## Notes for the next session
 
-Stages 0 and 1 are done. Start at stage 2. Private vulnerability reporting was
+Stages 0 to 2 are done. Start at stage 3. Private vulnerability reporting was
 turned on after stage 0 merged.
