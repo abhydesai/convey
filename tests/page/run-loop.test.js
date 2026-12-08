@@ -153,7 +153,7 @@ describe("run loop", () => {
     expect(loop.isRunning()).toBe(false);
   });
 
-  it("N lowered to the generation shown while a request is out ends the run", async () => {
+  it("N lowered to the generation shown mid-request ends the run", async () => {
     const page = fakePage(2, 10);
     const loop = createRunLoop(page);
     loop.go();
