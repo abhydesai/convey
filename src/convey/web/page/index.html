@@ -3,12 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>convey</title>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main>
-      <h1>convey</h1>
-      <p>The grid and its controls come in the next steps of the build.</p>
+    <main class="layout">
+      <div class="sheet" id="sheet">
+        <canvas
+          id="grid"
+          role="img"
+          aria-label="The grid. Click a cell to switch it, or drag to paint cells."
+        ></canvas>
+      </div>
+      <div class="controls">
+        <h1>convey</h1>
+        <p class="lede">Conway's Game of Life on a grid you draw on.</p>
+
+        <p class="generation">
+          Generation <output id="generation-counter">0 of 100</output>
+        </p>
+        <p class="alive"><output id="alive-counter">0</output> alive cells</p>
+
+        <div class="buttons">
+          <button type="button" id="step">Step</button>
+        </div>
+
+        <fieldset class="size">
+          <legend>Grid size, in cells</legend>
+          <label for="width">Width</label>
+          <input id="width" type="number" inputmode="numeric" />
+          <label for="height">Height</label>
+          <input id="height" type="number" inputmode="numeric" />
+        </fieldset>
+
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </div>
     </main>
   </body>
 </html>

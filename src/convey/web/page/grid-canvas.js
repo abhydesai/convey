@@ -16,7 +16,10 @@ export function fitGrid(width, height, roomWidth, roomHeight) {
   };
 }
 
-// Return the [x, y] cell under a point in the canvas's pixels, or null outside it.
+/**
+ * Return the [x, y] cell under a point in the canvas's pixels, or null outside it.
+ * @returns {[number, number] | null}
+ */
 export function cellAt(fit, px, py) {
   const x = Math.floor(px / fit.cellSize);
   const y = Math.floor(py / fit.cellSize);
