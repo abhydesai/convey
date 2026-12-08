@@ -6,6 +6,7 @@ import {
   cellList,
   createState,
   replaceCells,
+  setGenerations,
   toggleCell,
 } from "../../src/convey/web/page/grid-state.js";
 
@@ -139,7 +140,43 @@ describe("run loop", () => {
     page.speedSetting = 4;
     createRunLoop(page).go();
     await answerAll(page);
-    expect(page.sleeps).toEqual([250, 250, 250]);
+    expect(page.sleeps).toEqual([250, 250]);
+  });
+
+  it("the run ends once generation N is shown, with no wait after it", async () => {
+    const page = fakePage(0, 1);
+    page.speedSetting = 1;
+    const loop = createRunLoop(page);
+    loop.go();
+    await answerAll(page);
+    expect(page.sleeps).toEqual([]);
+    expect(loop.isRunning()).toBe(false);
+  });
+
+  it("N lowered to the generation shown mid-request ends the run", async () => {
+    const page = fakePage(2, 10);
+    const loop = createRunLoop(page);
+    loop.go();
+    await settle();
+    page.edit((state) => setGenerations(state, 2));
+    page.requests[0].answer({ cells: [[2, 2]], born_outside: false });
+    await settle();
+    expect(page.current().generation).toBe(2);
+    expect(page.current().generations).toBe(2);
+    expect(page.stops).toEqual([undefined]);
+    expect(loop.isRunning()).toBe(false);
+  });
+
+  it("N changed while a request is out is kept when the answer is shown", async () => {
+    const page = fakePage(0, 10);
+    const loop = createRunLoop(page);
+    loop.go();
+    await settle();
+    page.edit((state) => setGenerations(state, 3));
+    await answerAll(page);
+    expect(page.current().generations).toBe(3);
+    expect(page.current().generation).toBe(3);
+    expect(page.requests).toHaveLength(3);
   });
 
   it("a server slower than the speed sets the pace, with no wait added", async () => {

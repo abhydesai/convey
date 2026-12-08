@@ -154,6 +154,11 @@ function endDrag(event) {
   if (event.pointerId === dragPointer) dragging = false;
 }
 
+/** Return whether an answer for the `sent` state may still be shown. */
+function mayShowAnswer(sent) {
+  return state.version === sent.version && state.generation < state.generations;
+}
+
 /** Ask the server for the next generation; drop the answer if the cells changed. */
 async function step() {
   const sent = state;
@@ -163,7 +168,8 @@ async function step() {
   try {
     const answer = await fetchNextGeneration(sent.width, sent.height, cellList(sent));
     stepping = false;
-    if (state.version === sent.version) {
+    // An edit, or N lowered to the generation shown, since the request drops the answer.
+    if (mayShowAnswer(sent)) {
       show(applyGeneration(state, answer.cells, answer.born_outside));
     } else {
       show(state);
@@ -171,6 +177,7 @@ async function step() {
   } catch (error) {
     stepping = false;
     // A failure for cells edited since the request changes nothing, as an answer would.
+    // One after N was lowered to the generation shown is still reported.
     if (state.version === sent.version) {
       message.textContent = `The next generation could not be computed: ${reason(error)}`;
     }
@@ -227,7 +234,14 @@ function changeSpeed() {
 function goOrPause() {
   message.textContent = "";
   if (loop.isRunning()) loop.pause();
-  else loop.go();
+  else {
+    // A drag started before Go stops painting: edits are disabled while a run goes.
+    if (dragging && canvas.hasPointerCapture(dragPointer)) {
+      canvas.releasePointerCapture(dragPointer);
+    }
+    dragging = false;
+    loop.go();
+  }
   show(state);
 }
 

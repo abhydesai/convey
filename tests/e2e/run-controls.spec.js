@@ -1,12 +1,6 @@
 // The page's run controls in a browser: Go to N, Pause, Reset, Clear, and the N input.
 import { expect, test } from "@playwright/test";
-
-/** Click the centre of the cell at x, y on a grid 100 cells wide. */
-async function clickCell(page, x, y) {
-  const box = await page.locator("#grid").boundingBox();
-  const size = box.width / 100;
-  await page.mouse.click(box.x + (x + 0.5) * size, box.y + (y + 0.5) * size);
-}
+import { cellPoint, clickCell, shownCells } from "./helpers.js";
 
 /** Set a setting's input and confirm it, as a person does with Enter. */
 async function setInput(page, id, value) {
@@ -41,7 +35,64 @@ test("Pause stops the run, and Reset returns to the starting cells", async ({ pa
   await expect(page.locator("#generation-counter")).toHaveText(paused ?? "");
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
-  await expect(page.locator("#alive-counter")).toHaveText("3");
+  expect(await shownCells(page)).toEqual([
+    [4, 5],
+    [5, 5],
+    [6, 5],
+  ]);
+});
+
+test("Reset after an odd generation restores the starting cells", async ({ page }) => {
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
+  expect(await shownCells(page)).toEqual([
+    [4, 5],
+    [5, 5],
+    [6, 5],
+  ]);
+});
+
+test("N lowered to the generation shown while Step is out drops the answer", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  // The second request is held here until N has been lowered.
+  const held = [];
+  await page.route("**/api/next-generation", (route) => held.push(route));
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect.poll(() => held.length).toBe(1);
+  await setInput(page, "generations", "1");
+  const finished = page.waitForEvent("requestfinished");
+  await held[0].fulfill({ json: { cells: [[7, 3]], born_outside: false } });
+  await finished;
+  // Two frames give the page time to handle the answer before the checks.
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+  }
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 1");
+  expect(await shownCells(page)).toEqual([
+    [5, 4],
+    [5, 5],
+    [5, 6],
+  ]);
+});
+
+test("a Step that fails after N was lowered to the generation shown says so", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  const held = [];
+  await page.route("**/api/next-generation", (route) => held.push(route));
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect.poll(() => held.length).toBe(1);
+  await setInput(page, "generations", "1");
+  await held[0].fulfill({ status: 500, json: { error: "Something broke." } });
+  await expect(page.locator("#message")).toContainText("Something broke.");
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 1");
 });
 
 test("Go shows Pause at once, and an answer after Reset changes nothing", async ({
@@ -85,4 +136,21 @@ test("an N below the generation shown, or outside the limits, is refused", async
   await expect(page.locator("#message")).toContainText("from 1 to 60");
   await setInput(page, "generations", "2");
   await expect(page.locator("#generation-counter")).toHaveText("2 of 2");
+});
+
+test("a drag started before Go stops painting once the run starts", async ({ page }) => {
+  await setInput(page, "speed", "1");
+  const from = await cellPoint(page, 20, 20);
+  const to = await cellPoint(page, 25, 20);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.getByRole("button", { name: "Go" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.mouse.move(to.x, to.y, { steps: 3 });
+  await page.mouse.up();
+  // The blinker far away never reaches row 20, so any cell there was painted.
+  const painted = (await shownCells(page)).filter(([x, y]) => y === 20 && x > 20);
+  expect(painted).toEqual([]);
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });

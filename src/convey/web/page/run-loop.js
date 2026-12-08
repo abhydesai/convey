@@ -48,8 +48,13 @@ export function createRunLoop(page) {
           page.show(page.current());
           return;
         }
-        if (page.current().version !== sent.version) break;
-        page.show(applyGeneration(sent, answer.cells, answer.born_outside));
+        const shown = page.current();
+        if (shown.version !== sent.version) break;
+        // N may have been lowered to the generation shown while the request was out.
+        if (shown.generation >= shown.generations) break;
+        // The answer goes on the state shown, so a change to N made meanwhile is kept.
+        page.show(applyGeneration(shown, answer.cells, answer.born_outside));
+        if (page.current().generation >= page.current().generations) break;
         // A server slower than the speed sets the pace; then no wait is added.
         const wait = 1000 / page.speed() - (page.now() - started);
         if (wait > 0) await page.sleep(wait);
