@@ -1,4 +1,4 @@
-"""Tests of the convey-web server, started on a free port inside each test."""
+"""Tests of the conway-web server, started on a free port inside each test."""
 
 import argparse
 import http.client
@@ -15,10 +15,10 @@ from typing import Any
 
 import pytest
 
-from convey.web.server import main, make_server, open_browser, parse_port
+from conway.web.server import main, make_server, open_browser, parse_port
 
 REPO = Path(__file__).resolve().parent.parent
-PAGE = REPO / "src" / "convey" / "web" / "page"
+PAGE = REPO / "src" / "conway" / "web" / "page"
 
 
 @pytest.fixture
@@ -164,7 +164,7 @@ def test_every_page_file_is_served_as_it_is_in_the_repo(port: int) -> None:
 
 
 def test_importing_the_command_does_not_import_the_web_page() -> None:
-    code = "import sys, convey.cli; print('convey.web' in sys.modules)"
+    code = "import sys, conway.cli; print('conway.web' in sys.modules)"
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     )
@@ -174,7 +174,7 @@ def test_importing_the_command_does_not_import_the_web_page() -> None:
 def test_the_package_lists_no_runtime_dependencies() -> None:
     project = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]
     assert project["dependencies"] == []
-    assert project["scripts"]["convey-web"] == "convey.web.server:main"
+    assert project["scripts"]["conway-web"] == "conway.web.server:main"
 
 
 def test_the_built_package_holds_every_page_file_as_it_is(tmp_path: Path) -> None:
@@ -186,7 +186,7 @@ def test_the_built_package_holds_every_page_file_as_it_is(tmp_path: Path) -> Non
     (wheel,) = tmp_path.glob("*.whl")
     with zipfile.ZipFile(wheel) as package:
         for path in PAGE.iterdir():
-            packaged = package.read(f"convey/web/page/{path.name}")
+            packaged = package.read(f"conway/web/page/{path.name}")
             assert packaged == path.read_bytes()
 
 
@@ -227,7 +227,7 @@ def test_the_command_reports_a_port_in_use(capsys: pytest.CaptureFixture[str]) -
         assert main(["--port", str(taken.server_address[1])]) == 2
     finally:
         taken.server_close()
-    assert capsys.readouterr().err.startswith("convey-web: ")
+    assert capsys.readouterr().err.startswith("conway-web: ")
 
 
 @pytest.mark.parametrize("text", ["0", "65536", "-1", "eighty"])

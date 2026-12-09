@@ -1,12 +1,12 @@
-# Contributing to convey
+# Contributing to conway
 
-convey is maintained by one person in their own time. Issues and pull requests are
+conway is maintained by one person in their own time. Issues and pull requests are
 welcome, and an answer may take a while.
 
 ## Issues
 
 - A bug or a proposal: use a form at
-  https://github.com/abhydesai/convey/issues/new/choose.
+  https://github.com/abhydesai/conway/issues/new/choose.
 - A security problem: do not open an issue. Follow [SECURITY.md](SECURITY.md).
 
 ## Pull requests

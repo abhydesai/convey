@@ -1,6 +1,6 @@
 // Tests of Go and Pause with a fake server and a fake clock (rule 11).
 import { describe, expect, it } from "vitest";
-import { createRunLoop } from "../../src/convey/web/page/run-loop.js";
+import { createRunLoop } from "../../src/conway/web/page/run-loop.js";
 import {
   applyGeneration,
   cellList,
@@ -8,7 +8,7 @@ import {
   replaceCells,
   setGenerations,
   toggleCell,
-} from "../../src/convey/web/page/grid-state.js";
+} from "../../src/conway/web/page/grid-state.js";
 
 /**
  * Return a page for the loop: its state starts at generation `from` of `generations`,

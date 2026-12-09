@@ -6,7 +6,7 @@ import {
   drawGrid,
   drawOutline,
   fitGrid,
-} from "../../src/convey/web/page/grid-canvas.js";
+} from "../../src/conway/web/page/grid-canvas.js";
 
 /** Return a small random number generator with a fixed seed, so runs repeat. */
 function seededRandom(seed) {

@@ -1,6 +1,6 @@
 """Tests of running several generations."""
 
-from convey.life import MAX_COORDINATE, run
+from conway.life import MAX_COORDINATE, run
 
 GLIDER = {(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)}
 

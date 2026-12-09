@@ -12,7 +12,7 @@ import {
   resetToStart,
   resizeGrid,
   toggleCell,
-} from "../../src/convey/web/page/grid-state.js";
+} from "../../src/conway/web/page/grid-state.js";
 
 const blinker = [
   [4, 5],

@@ -44,7 +44,7 @@
   <path d="M359,127 L359,160" stroke="#444" stroke-width="1" stroke-dasharray="2 2" fill="none"/>
 
   <path d="M20,300 L740,300" stroke="#bbb" stroke-dasharray="6 4"/>
-  <text x="20" y="322" font-weight="bold" fill="#1f2a37">convey-web</text>
+  <text x="20" y="322" font-weight="bold" fill="#1f2a37">conway-web</text>
 
   <rect x="20" y="360" width="130" height="70" rx="6" fill="#ffffff" stroke="#888" stroke-dasharray="4 3"/>
   <text x="85" y="390" text-anchor="middle" font-weight="bold" fill="#1f2a37">page/</text>

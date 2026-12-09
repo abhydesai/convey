@@ -5,8 +5,8 @@ from dataclasses import astuple
 
 import pytest
 
-from convey.life import Cell, run, step
-from convey.web.bounded_grid import (
+from conway.life import Cell, run, step
+from conway.web.bounded_grid import (
     LIMITS,
     check_cells_inside,
     check_size,

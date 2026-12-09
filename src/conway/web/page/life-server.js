@@ -20,7 +20,7 @@ async function request(path, body) {
   try {
     response = await fetch(path, options);
   } catch {
-    throw new Error("The server did not answer. Is convey-web still running?");
+    throw new Error("The server did not answer. Is conway-web still running?");
   }
   const answer = await response.json().catch(() => ({}));
   if (!response.ok) {

@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
 
-from convey.life import Cell, is_in_range
+from conway.life import Cell, is_in_range
 
 CELL_LINE = re.compile(r"\s*\(\s*(-?[0-9]+)\s*,\s*(-?[0-9]+)\s*\)\s*")
 

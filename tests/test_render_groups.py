@@ -1,6 +1,6 @@
 """Tests of splitting alive cells into groups of nearby cells."""
 
-from convey.render import find_groups
+from conway.render import find_groups
 
 HI = 2**63 - 1
 

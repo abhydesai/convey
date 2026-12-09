@@ -1,13 +1,13 @@
 // Tests of the cells text controls with fake elements and a fake server: Load, Save,
 // Open file, and answers dropped after an edit.
 import { describe, expect, it } from "vitest";
-import { createCellsText } from "../../src/convey/web/page/cells-text.js";
+import { createCellsText } from "../../src/conway/web/page/cells-text.js";
 import {
   cellList,
   createState,
   setGenerations,
   toggleCell,
-} from "../../src/convey/web/page/grid-state.js";
+} from "../../src/conway/web/page/grid-state.js";
 
 /** Return a fake element that records its listeners and can fire them. */
 function fakeElement() {

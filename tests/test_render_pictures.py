@@ -1,6 +1,6 @@
 """Tests of drawing groups of alive cells as text pictures."""
 
-from convey.render import render_groups
+from conway.render import render_groups
 
 
 def test_one_group_is_drawn_over_its_smallest_rectangle() -> None:

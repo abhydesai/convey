@@ -7,7 +7,7 @@ These are the default tools for a TypeScript and React frontend with a Python ba
 repo with only a frontend or only a backend sets up only that half. For another stack, set
 up the equivalent checks and confirm the tools with the user.
 
-convey's frontend is its web page, written in plain JavaScript modules with no React and
+conway's frontend is its web page, written in plain JavaScript modules with no React and
 no TypeScript. So `tsc` reads the JavaScript (`checkJs`), ESLint uses the recommended
 JavaScript rules, and an axe scan in Playwright takes the place of the React
 accessibility rules. The Vitest unit tests are in `tests/page/`, the Playwright tests in

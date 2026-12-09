@@ -2,7 +2,7 @@
 
 import pytest
 
-from convey.life import step
+from conway.life import step
 
 # Written out rather than imported, so a wrong limit in the code fails these tests.
 LO, HI = -(2**63), 2**63 - 1
