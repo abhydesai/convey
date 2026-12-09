@@ -140,6 +140,59 @@ test("a grid taller than a short window's room can be scrolled to its last row",
   expect(below.top).toBeGreaterThan(0);
 });
 
+test("in a narrow window a 500 by 500 grid can be scrolled to each edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  for (const id of ["width", "height"]) {
+    await page.locator(`#${id}`).fill("500");
+    await page.locator(`#${id}`).press("Enter");
+  }
+  const edges = await page.evaluate(() => {
+    const sheet = /** @type {HTMLElement} */ (document.getElementById("sheet"));
+    const grid = /** @type {HTMLElement} */ (document.getElementById("grid"));
+    const beyond = () => {
+      const g = grid.getBoundingClientRect();
+      const s = sheet.getBoundingClientRect();
+      return {
+        top: s.top - g.top,
+        left: s.left - g.left,
+        bottom: g.bottom - s.bottom,
+        right: g.right - s.right,
+      };
+    };
+    sheet.scrollTo(0, 0);
+    const start = beyond();
+    sheet.scrollTo(sheet.scrollWidth, sheet.scrollHeight);
+    return { start, end: beyond() };
+  });
+  expect(edges.start.top).toBeLessThanOrEqual(0);
+  expect(edges.start.left).toBeLessThanOrEqual(0);
+  expect(edges.end.bottom).toBeLessThanOrEqual(0);
+  expect(edges.end.right).toBeLessThanOrEqual(0);
+});
+
+test("a message shows at the foot of the room shown after the sheet is scrolled", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await page.locator("#height").fill("500");
+  await page.locator("#height").press("Enter");
+  await page.evaluate(() => {
+    const sheet = /** @type {HTMLElement} */ (document.getElementById("sheet"));
+    sheet.scrollTop = sheet.scrollHeight;
+    /** @type {any} */ (document.getElementById("message")).textContent =
+      "The Glider does not fit there: part of it would be outside.";
+  });
+  await expect(page.locator("#message")).toBeInViewport({ ratio: 1 });
+  const gap = await page.evaluate(() => {
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    return rect("#sheet").bottom - rect("#message").bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(20);
+});
+
 test("in a window 320 wide the play buttons stay inside it", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   const over = await page.evaluate(

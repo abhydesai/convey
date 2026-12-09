@@ -41,6 +41,12 @@
                 <button type="button" id="save" class="quiet">Save</button>
                 <button type="button" id="download" class="quiet">Download</button>
               </div>
+              <p
+                id="cells-message"
+                class="cells-message"
+                role="status"
+                aria-live="polite"
+              ></p>
             </div>
           </details>
         </div>
@@ -70,16 +76,18 @@
         </fieldset>
       </div>
 
-      <div class="sheet" id="sheet">
-        <div class="paper">
-          <canvas
-            id="grid"
-            role="img"
-            aria-label="The grid. Click a cell to switch it, or drag to paint cells."
-          ></canvas>
-          <p id="empty-hint" class="empty-hint" hidden>
-            Draw cells here, or drag in a pattern. Then press Go.
-          </p>
+      <div class="stage">
+        <div class="sheet" id="sheet">
+          <div class="paper">
+            <canvas
+              id="grid"
+              role="img"
+              aria-label="The grid. Click a cell to switch it, or drag to paint cells."
+            ></canvas>
+            <p id="empty-hint" class="empty-hint" hidden>
+              Draw cells here, or drag in a pattern. Then press Go.
+            </p>
+          </div>
         </div>
         <p id="message" class="message" role="status" aria-live="polite"></p>
       </div>

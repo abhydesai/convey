@@ -69,6 +69,7 @@ def test_the_cells_of_the_small_patterns_match_the_spec() -> None:
     assert PATTERNS["R-pentomino"] == {(1, 0), (2, 0), (0, 1), (1, 1), (1, 2)}
     diehard = {(6, 0), (0, 1), (1, 1), (1, 2), (5, 2), (6, 2), (7, 2)}
     assert PATTERNS["Diehard"] == diehard
+    assert PATTERNS["Row of 6"] == {(x, 0) for x in range(6)}
 
 
 def test_each_pattern_has_a_note_and_the_notes_hold_what_the_patterns_do() -> None:

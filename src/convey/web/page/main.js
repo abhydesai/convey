@@ -38,7 +38,7 @@ function byId(id) {
 }
 
 const sheet = byId("sheet");
-const layout = /** @type {HTMLElement} */ (sheet.parentElement);
+const layout = /** @type {HTMLElement} */ (sheet.closest(".layout"));
 // The width, the same as in page.css, under which the rail moves below the grid.
 const RAIL_BELOW = "(max-width: 64rem)";
 const canvas = /** @type {HTMLCanvasElement} */ (byId("grid"));
@@ -342,6 +342,7 @@ async function start() {
       load: byId("load"),
       save: byId("save"),
       download: byId("download"),
+      note: byId("cells-message"),
     },
     {
       state: () => state,

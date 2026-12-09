@@ -44,8 +44,8 @@ cell that fits. There is no zooming or panning.
   the grid. In a window too short for the grid at one pixel a cell, the grid's sheet
   scrolls.
 - The edge notice has its own two lines under the grid, kept free at all times, and a
-  message is written over the foot of the grid until the next action, so neither
-  changes the grid's size.
+  message is written over the foot of the grid, where it stays in view when the sheet
+  is scrolled, until the next action, so neither changes the grid's size.
 - An empty grid at generation 0 says how to start: draw cells or drag in a pattern,
   then press Go.
 
@@ -86,7 +86,9 @@ cell that fits. There is no zooming or panning.
   `(x, y)` form and replaces the grid's cells. A line that is not a cell shows the
   command's own message with its line number, and nothing is loaded. A file with any cell
   outside the grid is not loaded, with a message. "Save" writes the cells shown into the
-  box, sorted by x and then y, and "Download" saves the box as `cells.txt`.
+  box, sorted by x and then y, and "Download" saves the box as `cells.txt`. The cells
+  text's messages are written in its panel, which would cover the grid's foot on a small
+  screen.
 - **Edge notice.** From the first generation in which a birth outside the grid was
   left out, the page says that the pattern reached the edge and that the command,
   whose grid is far larger, may give a different result from there on.

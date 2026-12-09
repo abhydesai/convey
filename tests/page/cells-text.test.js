@@ -31,6 +31,7 @@ function fakeCellsText() {
     load: fakeElement(),
     save: fakeElement(),
     download: fakeElement(),
+    note: { textContent: "" },
   };
   // Arrays made outside the object literal hold any value for the type checker.
   const said = [];
@@ -72,9 +73,11 @@ describe("cells text", () => {
     elements.load.fire("click");
     page.answers[0].reject(new Error("line 2: not a cell in the (x, y) form: x"));
     await settle();
-    expect(page.said.at(-1)).toBe(
+    expect(elements.note.textContent).toBe(
       "Nothing was loaded: line 2: not a cell in the (x, y) form: x",
     );
+    // The message is in the panel, and the one under the grid is cleared.
+    expect(page.said.at(-1)).toBe("");
     expect(page.shown.cells.size).toBe(0);
   });
 
@@ -87,7 +90,7 @@ describe("cells text", () => {
     page.answers[1].reject(new Error("refused"));
     await settle();
     expect(page.shown).toBe(edited);
-    expect(page.said.filter((text) => text !== "")).toEqual([]);
+    expect(elements.note.textContent).toBe("");
   });
 
   it("Load does nothing while a run is going, and setEnabled holds the buttons", () => {
@@ -109,7 +112,7 @@ describe("cells text", () => {
     page.writeCells = async () => Promise.reject(new Error("stopped"));
     elements.save.fire("click");
     await settle();
-    expect(page.said.at(-1)).toBe("The cells could not be saved: stopped");
+    expect(elements.note.textContent).toBe("The cells could not be saved: stopped");
   });
 
   it("Open file reads the chosen file into the box and loads it", async () => {
@@ -137,7 +140,7 @@ describe("cells text", () => {
     elements.file.files = [{ text: async () => Promise.reject(new Error("gone")) }];
     elements.file.fire("change");
     await settle();
-    expect(page.said.at(-1)).toBe("The file could not be read: gone");
+    expect(elements.note.textContent).toBe("The file could not be read: gone");
     expect(page.answers).toHaveLength(0);
   });
 
