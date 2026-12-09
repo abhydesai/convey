@@ -123,7 +123,8 @@ built.
 ### 2026-12-08: The write-cells request checks only that each cell is a pair of whole numbers
 
 - Why: the request carries no grid size, so a cell outside the grid cannot be checked,
-  and the page only saves cells already on its grid.
+  and the page only saves cells already on its grid. A cell outside the 64-bit range is
+  still refused.
 - Rejected or not built: sending the grid's size with the request to check against it.
 
 ### 2026-12-08: On the page, a picked pattern is placed once, then unpicked

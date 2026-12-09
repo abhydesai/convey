@@ -71,5 +71,5 @@
   </g>
   <text x="169" y="415" text-anchor="middle" fill="#444">JSON</text>
   <text x="570" y="333" text-anchor="middle" fill="#444">life.step, then drop the cells outside</text>
-  <text x="330" y="262" text-anchor="end" fill="#444">read and write cells text</text>
+  <text x="330" y="262" text-anchor="end" fill="#444">cell_text.py: read and write the text</text>
 </svg>

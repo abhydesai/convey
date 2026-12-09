@@ -19,7 +19,7 @@ a link to that file. A reader starts here and opens only the area files the task
 ## What the app does
 
 convey is a command-line program that runs Conway's Game of Life on a grid whose x and
-y coordinates are signed 64-bit integers. It is for one person at a terminal. It reads a
+y coordinates are signed 64-bit integers. The command is for one person at a terminal. It reads a
 list of alive cells, runs a given number of generations, and prints the alive cells of
 the last one, as a list or as text pictures.
 
@@ -47,7 +47,7 @@ neighbours inside the range. The grid does not wrap around.
 - Hashlife or any other way of skipping generations.
 - Drawing the cells to an image file.
 - Other file formats, such as Life 1.06 or RLE.
-- Printing generations other than the last.
+- Printing generations other than the last, in the `convey` command.
 - A grid that wraps around or extends beyond the 64-bit range.
 - Rule sets other than Conway's.
 
