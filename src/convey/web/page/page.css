@@ -51,7 +51,7 @@ body {
   display: grid;
   /* The second column is as wide as the grid drawn in it, and the two columns sit in
      the middle of the window, so a wide window leaves no gap inside the page. */
-  grid-template-columns: 16rem minmax(46rem, auto);
+  grid-template-columns: 16rem minmax(47rem, auto);
   justify-content: center;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -105,8 +105,15 @@ h1 {
   flex-wrap: wrap;
 }
 
+/* The counters keep the room of their longest text, one over the other, so the bar's
+   line is the same length at every generation. */
 .counters {
+  display: grid;
+  width: 13.5rem;
   margin: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25;
   color: var(--quiet);
   font-variant-numeric: tabular-nums;
 }
@@ -117,7 +124,12 @@ h1 {
 }
 
 #generation-counter {
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
+}
+
+/* Go and Pause are one button; it keeps the wider word's width. */
+#go {
+  min-width: 5.5rem;
 }
 
 button {
@@ -377,16 +389,16 @@ textarea {
   resize: vertical;
 }
 
-/* One line is kept under the grid for the notice and messages, so the grid does not
-   change size when one appears. */
+/* Under the grid, the room of the edge notice's two lines is always kept, so the grid
+   does not change size when the notice appears. */
 .notes {
   grid-area: notes;
   contain: inline-size;
-  display: grid;
-  gap: 0.25rem;
-  min-height: 2rem;
-  padding: 0 1rem 0.4rem 0.5rem;
-  font-size: 0.875rem;
+  height: 2.75rem;
+  padding: 0 1rem 0 0.5rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.3;
 }
 
 .notes p {
@@ -399,11 +411,25 @@ textarea {
   border-left: 3px solid var(--focus);
 }
 
+/* A message is written over the foot of the sheet until the next action clears it, so
+   it takes no room from the grid. Clicks pass through it. */
 .message {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
   color: var(--warning);
+  background: var(--page);
+  border-left: 3px solid var(--warning);
+  pointer-events: none;
 }
 
-@media (max-width: 62rem) {
+.message:empty {
+  display: none;
+}
+
+@media (max-width: 64rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto min(70vh, 100vw) auto auto;
@@ -421,9 +447,18 @@ textarea {
     gap: 0.5rem 1rem;
   }
 
+  /* The bar is the window's width here, so its parts may wrap, and the play controls
+     take their own width again. */
   .play {
+    flex: 1 1 100%;
+    contain: none;
     flex-wrap: wrap;
     white-space: normal;
+  }
+
+  .notes {
+    height: auto;
+    min-height: 2.75rem;
   }
 
   .sheet {

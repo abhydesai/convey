@@ -17,6 +17,7 @@ def test_setup_holds_the_limits_and_the_patterns_in_palette_order() -> None:
     answer = json_api.answer_setup()
     assert answer["limits"]["width"] == {"smallest": 10, "largest": 500, "start": 50}
     assert [p["name"] for p in answer["patterns"]] == list(PATTERNS)
+    assert answer["patterns"][0]["note"] == "Never changes"
     block = answer["patterns"][0]["cells"]
     assert block == [[0, 0], [0, 1], [1, 0], [1, 1]]
 

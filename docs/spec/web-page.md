@@ -42,6 +42,9 @@ cell that fits. There is no zooming or panning.
   rail and the grid's column, in the middle of the window.
 - In a window of ordinary size nothing scrolls. In a narrow window the rail moves below
   the grid.
+- The edge notice has its own two lines under the grid, kept free at all times, and a
+  message is written over the foot of the grid until the next action, so neither
+  changes the grid's size.
 - An empty grid at generation 0 says how to start: draw cells or drag in a pattern,
   then press Go.
 
@@ -105,7 +108,7 @@ cell that fits. There is no zooming or panning.
 |---|---|---|
 | Rules, unchanged | `src/convey/life.py`, `cell_text.py` | `step`, `read_cells`, `format_cells`. |
 | Bounded grid | `src/convey/web/bounded_grid.py` | The limits, the grid's size, and one generation on it: `life.step`, then the cells outside the grid are dropped, noting whether any were. |
-| Patterns | `src/convey/web/patterns.py` | The patterns of the palette as named sets of cells. |
+| Patterns | `src/convey/web/patterns.py` | The patterns of the palette as named sets of cells, and a note on what each does. |
 | JSON API | `src/convey/web/json_api.py` | Plain functions from a decoded request to an answer, with the checks. No HTTP. |
 | Server | `src/convey/web/server.py` | `convey-web`: a standard-library HTTP server on `127.0.0.1` that serves the page's files and passes `/api/` requests to the JSON API. It keeps nothing between requests. |
 | Page | `src/convey/web/page/` | `index.html`, `page.css` and the JavaScript modules below, served as they are in the repo. |
@@ -138,7 +141,7 @@ Bodies and answers are JSON, and a cell is `[x, y]`.
 
 | Route | Request | Answer |
 |---|---|---|
-| `GET /api/setup` | none | `{limits, patterns}`: the limits of the table above and the patterns |
+| `GET /api/setup` | none | `{limits, patterns}`: the limits of the table above and the patterns, each `{name, note, cells}` |
 | `POST /api/next-generation` | `{width, height, cells}` | `{cells, born_outside}` |
 | `POST /api/read-cells` | `{width, height, text}` | `{cells}` |
 | `POST /api/write-cells` | `{cells}` | `{text}` |

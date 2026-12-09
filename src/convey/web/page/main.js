@@ -40,7 +40,7 @@ function byId(id) {
 const sheet = byId("sheet");
 const layout = /** @type {HTMLElement} */ (sheet.parentElement);
 // The width, the same as in page.css, under which the rail moves below the grid.
-const RAIL_BELOW = "(max-width: 62rem)";
+const RAIL_BELOW = "(max-width: 64rem)";
 const canvas = /** @type {HTMLCanvasElement} */ (byId("grid"));
 const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
 const buttons = {
@@ -64,6 +64,9 @@ let state;
 let fit;
 let speed;
 let stepping = false;
+// The generation the last Go started from, to tell a run that died from one that had
+// no alive cells to start with.
+let wentFrom = 0;
 let palette;
 let cellsText;
 // The cells of the outline of a pattern being placed, or null when there is none.
@@ -92,7 +95,7 @@ let lastInside = false;
 
 /** Return why a run ended, or did not start, with no cell alive. */
 function noCellsLeft() {
-  if (state.generation === 0) return "There are no alive cells to run.";
+  if (state.generation === wentFrom) return "There are no alive cells to run.";
   return `The run stopped at generation ${state.generation}: no cell is left alive.`;
 }
 
@@ -130,6 +133,10 @@ function draw() {
   canvas.height = Math.round(fit.pixelHeight * ratio);
   const shades = colors();
   drawGrid(context, fit, state.cells, shades, ratio);
+  // An empty grid at generation 0 says how to start, unless a pattern's outline is on
+  // it, which the words would cover.
+  byId("empty-hint").hidden =
+    state.cells.size > 0 || state.generation > 0 || outlined !== null;
   if (outlined !== null) {
     drawOutline(context, fit, outlined, insideGrid(state, outlined), shades, ratio);
   }
@@ -175,8 +182,6 @@ function show(next) {
   palette?.setEnabled(!running);
   cellsText?.setEnabled(!running);
   byId("edge-notice").hidden = !state.bornOutside;
-  // An empty grid at generation 0 says how to start.
-  byId("empty-hint").hidden = state.cells.size > 0 || state.generation > 0;
 }
 
 /** Return the cell under a pointer event, or null when it is outside the grid. */
@@ -302,6 +307,7 @@ function goOrPause() {
       canvas.releasePointerCapture(dragPointer);
     }
     dragging = false;
+    wentFrom = state.generation;
     loop.go();
   }
   show(state);

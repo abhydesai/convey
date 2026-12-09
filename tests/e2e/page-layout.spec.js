@@ -1,7 +1,7 @@
 // The page's layout in a browser: every control is in view without scrolling, the
 // palette says what each pattern does, and an empty grid says how to start.
 import { expect, test } from "@playwright/test";
-import { clickCell } from "./canvas-cells.js";
+import { cellPoint, clickCell } from "./canvas-cells.js";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -74,4 +74,71 @@ test("an empty grid says how to start, until it has a cell", async ({ page }) =>
   await expect(hint).toBeHidden();
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(hint).toBeVisible();
+});
+
+test("the bar stays on one line inside the page at the largest counts", async ({
+  page,
+}) => {
+  // The longest the bar gets on this grid: Pause showing, and the largest N.
+  await page.evaluate(() => {
+    /** @type {any} */ (document.getElementById("go")).textContent = "Pause";
+    /** @type {any} */ (document.getElementById("generation-counter")).value =
+      "10000 of 10000";
+    /** @type {any} */ (document.getElementById("alive-counter")).value = "2500";
+  });
+  const box = await page.evaluate(() => {
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    return {
+      spill: rect(".cells-text").right - rect(".bar").right,
+      barHeight: rect(".bar").height,
+      scroll: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  expect(box.spill).toBeLessThanOrEqual(0);
+  expect(box.barHeight).toBeLessThan(70);
+  expect(box.scroll).toBeLessThanOrEqual(0);
+});
+
+test("the grid keeps its size when the edge notice and a message appear", async ({
+  page,
+}) => {
+  const height = () => page.locator("#grid").evaluate((grid) => grid.clientHeight);
+  const before = await height();
+  await page.evaluate(() => {
+    /** @type {any} */ (document.getElementById("edge-notice")).hidden = false;
+    /** @type {any} */ (document.getElementById("message")).textContent =
+      "The Glider does not fit there: part of it would be outside.";
+  });
+  await clickCell(page, 3, 7);
+  expect(await height()).toBe(before);
+  const clipped = await page.evaluate(() => {
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    return rect("#grid").bottom - rect("#sheet").bottom;
+  });
+  expect(clipped).toBeLessThanOrEqual(0);
+});
+
+test("in a narrow window the bar and the cells text stay in view", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await expect(page.getByRole("button", { name: "Clear" })).toBeInViewport({ ratio: 1 });
+  await page.getByText("Cells as text").click();
+  await expect(page.getByLabel(/per line/)).toBeInViewport({ ratio: 1 });
+  const box = await page.evaluate(() => {
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    return {
+      barHeight: rect(".bar").height,
+      scroll: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  expect(box.barHeight).toBeLessThan(150);
+  expect(box.scroll).toBeLessThanOrEqual(0);
+});
+
+test("a pattern's outline is not hidden under the empty grid's hint", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Glider", exact: true }).click();
+  const middle = await cellPoint(page, 25, 25);
+  await page.mouse.move(middle.x, middle.y);
+  await expect(page.getByText("Draw cells here, or drag in a pattern")).toBeHidden();
 });

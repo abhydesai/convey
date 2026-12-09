@@ -22,8 +22,8 @@
           </div>
 
           <p class="counters">
-            Generation <output id="generation-counter"></output>,
-            <output id="alive-counter"></output> alive
+            <span>Generation <output id="generation-counter"></output></span>
+            <span><output id="alive-counter"></output> alive</span>
           </p>
 
           <details class="cells-text">
@@ -81,6 +81,7 @@
             Draw cells here, or drag in a pattern. Then press Go.
           </p>
         </div>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
       </div>
 
       <div class="notes">
@@ -89,7 +90,6 @@
           from here on the convey command, whose grid is far larger, may give a different
           result.
         </p>
-        <p id="message" class="message" role="status" aria-live="polite"></p>
       </div>
     </main>
   </body>

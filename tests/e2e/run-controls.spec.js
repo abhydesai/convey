@@ -180,3 +180,14 @@ test("a run stops at the generation where no cell is left alive", async ({ page 
   await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
   await expect(page.getByRole("button", { name: "Go", exact: true })).toBeEnabled();
 });
+
+test("Go with no alive cells says so, also after a run that died", async ({ page }) => {
+  await page.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page.locator("#message")).toHaveText("There are no alive cells to run.");
+  await clickCell(page, 4, 5);
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page.locator("#message")).toContainText("stopped at generation 1");
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page.locator("#message")).toHaveText("There are no alive cells to run.");
+});

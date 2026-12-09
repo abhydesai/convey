@@ -62,6 +62,9 @@ always dead; the page says when a pattern reaches the edge, since from there the
 `convey` command, whose grid is far larger, may give a different result. The cells text
 box reads and writes the same `(x, y)` form as the command.
 
+![The page with a glider gun at generation 100: the gun at the top left of the grid
+and three gliders on their way to the lower right](docs/images/web-page.png)
+
 `docs/spec/web-page.md` describes the page.
 
 ## Working on it
