@@ -165,3 +165,7 @@ built.
   entry of the same day on the palette's six patterns.
 - Rejected or not built: rows of 14 and 15 cells, which also die, later.
 
+### 2026-12-08: The page is built for a laptop or desktop window, not for every window size
+
+- Why: the user's choice. The page does not need to support every screen size.
+- Rejected or not built: a layout for every window size.

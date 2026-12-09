@@ -205,5 +205,6 @@ Each of these is checked by a test.
 - A grid on the page that wraps around, or that shows part of the 64-bit grid.
 - Zooming and panning.
 - Putting the page on the internet.
+- A layout for every window size. The page is built for a laptop or desktop window.
 - `--width` and `--height` for the `convey` command, to reproduce a run that reached
   the page's edge.
