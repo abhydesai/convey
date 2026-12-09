@@ -156,3 +156,10 @@ built.
   work.
 - Rejected or not built: a grid that opens at 100 by 100, as the first version did.
 
+### 2026-12-08: The palette gets a seventh pattern, a row of 6 cells
+
+- Why: the user asked for another pattern that dies. A row of 6 is gone at generation
+  12, soon enough to watch, where Diehard takes until generation 130. This adds to the
+  entry of the same day on the palette's six patterns.
+- Rejected or not built: rows of 14 and 15 cells, which also die, later.
+

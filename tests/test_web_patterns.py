@@ -26,13 +26,14 @@ def decode_run_length_text(text: str) -> frozenset[Cell]:
     return frozenset(cells)
 
 
-def test_the_palette_holds_the_six_patterns_in_order() -> None:
+def test_the_palette_holds_the_seven_patterns_in_order() -> None:
     assert list(PATTERNS) == [
         "Block",
         "Blinker",
         "Glider",
         "R-pentomino",
         "Diehard",
+        "Row of 6",
         "Gosper glider gun",
     ]
 
@@ -76,6 +77,8 @@ def test_each_pattern_has_a_note_and_the_notes_hold_what_the_patterns_do() -> No
     assert run(PATTERNS["Blinker"], 2) == PATTERNS["Blinker"]
     assert len(run(PATTERNS["Diehard"], 129)) > 0
     assert run(PATTERNS["Diehard"], 130) == frozenset()
+    assert len(run(PATTERNS["Row of 6"], 11)) > 0
+    assert run(PATTERNS["Row of 6"], 12) == frozenset()
     gun = PATTERNS["Gosper glider gun"]
     assert len(run(gun, 30)) == len(gun) + 5
     r_pentomino = PATTERNS["R-pentomino"]

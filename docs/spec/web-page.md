@@ -96,6 +96,7 @@ cell that fits. There is no zooming or panning.
 | Glider | (0, 1) (1, 2) (2, 0) (2, 1) (2, 2) |
 | R-pentomino | (1, 0) (2, 0) (0, 1) (1, 1) (1, 2) |
 | Diehard | (6, 0) (0, 1) (1, 1) (1, 2) (5, 2) (6, 2) (7, 2) |
+| Row of 6 | (0, 0) (1, 0) (2, 0) (3, 0) (4, 0) (5, 0) |
 | Gosper glider gun | The 36 cells of the run-length text `24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$10bo5bo7bo$11bo3bo$12b2o!`, where `b` is a dead cell, `o` an alive one, `$` ends a row and a number repeats what follows it |
 
 ## How it works
