@@ -22,7 +22,7 @@ import {
   setGenerations,
   toggleCell,
 } from "./grid-state.js";
-import { createCellsText } from "./cells-text.js";
+import { createCellsText, downloadText } from "./cells-text.js";
 import {
   fetchNextGeneration,
   fetchReadCells,
@@ -79,8 +79,8 @@ const loop = createRunLoop({
   now: () => performance.now(),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   stopped: (error) => {
-    if (error) message.textContent = `The run stopped: ${reason(error)}`;
-    else if (state.cells.size === 0) message.textContent = noCellsLeft();
+    if (error) say(`The run stopped: ${reason(error)}`);
+    else if (state.cells.size === 0) say(noCellsLeft());
     show(state);
   },
 });
@@ -92,6 +92,12 @@ let dragPointer = 0;
 let dragAlive = false;
 let lastCell = [0, 0];
 let lastInside = false;
+
+/** Show a message under the grid, or none, and clear the one in the cells text panel. */
+function say(text) {
+  message.textContent = text;
+  byId("cells-message").textContent = "";
+}
 
 /** Return why a run ended, or did not start, with no cell alive. */
 function noCellsLeft() {
@@ -156,7 +162,7 @@ function outline(pattern, cell) {
 function place(pattern, cell) {
   const next = placePattern(state, pattern.cells, cell);
   const outside = `The ${pattern.name} does not fit there: part of it would be outside.`;
-  message.textContent = next === null ? outside : "";
+  say(next === null ? outside : "");
   if (next !== null) show(next);
   return next !== null;
 }
@@ -181,6 +187,7 @@ function show(next) {
   inputs.height.disabled = running;
   palette?.setEnabled(!running);
   cellsText?.setEnabled(!running);
+  cellsText?.refresh();
   byId("edge-notice").hidden = !state.bornOutside;
 }
 
@@ -195,7 +202,7 @@ function startDrag(event) {
   if (cell === null || event.button !== 0 || dragging || loop.isRunning()) return;
   if (palette.placePicked(cell)) return;
   canvas.setPointerCapture(event.pointerId);
-  message.textContent = "";
+  say("");
   const next = toggleCell(state, cell[0], cell[1]);
   [dragging, dragPointer] = [true, event.pointerId];
   dragAlive = next.cells.has(cellKey(cell[0], cell[1]));
@@ -230,7 +237,7 @@ function mayShowAnswer(sent) {
 async function step() {
   const sent = state;
   stepping = true;
-  message.textContent = "";
+  say("");
   show(state);
   try {
     const answer = await fetchNextGeneration(sent.width, sent.height, cellList(sent));
@@ -246,7 +253,7 @@ async function step() {
     // A failure for cells edited since the request changes nothing, as an answer would.
     // One after N was lowered to the generation shown is still reported.
     if (state.version === sent.version) {
-      message.textContent = `The next generation could not be computed: ${reason(error)}`;
+      say(`The next generation could not be computed: ${reason(error)}`);
     }
     show(state);
   }
@@ -259,7 +266,7 @@ function readSetting(name, shown) {
   const value = Number(inputs[name].value);
   if (Number.isInteger(value) && value >= smallest && value <= largest) return value;
   const range = `from ${smallest} to ${largest}`;
-  message.textContent = `The ${labels[name]} must be a whole number ${range}.`;
+  say(`The ${labels[name]} must be a whole number ${range}.`);
   inputs[name].value = String(shown);
   return null;
 }
@@ -271,8 +278,7 @@ function changeSize(name) {
   const size = { width: state.width, height: state.height, [name]: value };
   const { state: next, removed } = resizeGrid(state, size.width, size.height);
   const cells = removed === 1 ? "cell was" : "cells were";
-  message.textContent =
-    removed === 0 ? "" : `${removed} alive ${cells} outside the new size and removed.`;
+  say(removed === 0 ? "" : `${removed} alive ${cells} outside the new size and removed.`);
   show(next);
 }
 
@@ -281,11 +287,11 @@ function changeGenerations() {
   const value = readSetting("generations", state.generations);
   if (value === null) return;
   if (value < state.generation) {
-    message.textContent = `N cannot be below the generation shown, ${state.generation}.`;
+    say(`N cannot be below the generation shown, ${state.generation}.`);
     inputs.generations.value = String(state.generations);
     return;
   }
-  message.textContent = "";
+  say("");
   show(setGenerations(state, value));
 }
 
@@ -293,13 +299,13 @@ function changeGenerations() {
 function changeSpeed() {
   const value = readSetting("speed", speed);
   if (value === null) return;
-  message.textContent = "";
+  say("");
   speed = value;
 }
 
 /** Go when stopped, and Pause when running. */
 function goOrPause() {
-  message.textContent = "";
+  say("");
   if (loop.isRunning()) loop.pause();
   else {
     // A drag started before Go stops painting: edits are disabled while a run goes.
@@ -316,7 +322,7 @@ function goOrPause() {
 /** Stop a run, if one is going, and show the state that `change` makes. */
 function stopAndShow(change) {
   loop.pause();
-  message.textContent = "";
+  say("");
   show(change(state));
 }
 
@@ -325,7 +331,7 @@ async function start() {
   try {
     ({ limits, patterns } = await fetchSetup());
   } catch (error) {
-    message.textContent = `The page could not start: ${reason(error)}`;
+    say(`The page could not start: ${reason(error)}`);
     return;
   }
   for (const name of names) {
@@ -336,21 +342,23 @@ async function start() {
   speed = limits.speed.start;
   cellsText = createCellsText(
     {
+      panel: byId("cells-text"),
       box: byId("cells-box"),
       file: byId("cells-file"),
       open: byId("open-file"),
-      load: byId("load"),
-      save: byId("save"),
-      download: byId("download"),
+      apply: byId("apply"),
+      saveFile: byId("save-file"),
+      saveStart: byId("save-start"),
       note: byId("cells-message"),
     },
     {
       state: () => state,
       show,
-      say: (text) => (message.textContent = text),
+      say,
       editable: () => !loop.isRunning(),
       readCells: fetchReadCells,
       writeCells: fetchWriteCells,
+      download: downloadText,
     },
   );
   palette = createPalette(byId("patterns"), patterns, canvas, {
@@ -374,7 +382,10 @@ async function start() {
   buttons.go.addEventListener("click", goOrPause);
   buttons.reset.addEventListener("click", () => stopAndShow(resetToStart));
   buttons.clear.addEventListener("click", () => stopAndShow(clearCells));
-  new ResizeObserver(() => show(state)).observe(layout);
+  // The sheet's room also changes when its scrollbars come or go.
+  const resized = new ResizeObserver(() => show(state));
+  resized.observe(layout);
+  resized.observe(sheet);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
     show(state),
   );

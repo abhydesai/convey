@@ -26,7 +26,7 @@
             <span><output id="alive-counter"></output> alive</span>
           </p>
 
-          <details class="cells-text">
+          <details id="cells-text" class="cells-text">
             <summary>Cells as text</summary>
             <div class="cells-panel">
               <label for="cells-box" class="hint"
@@ -37,9 +37,11 @@
               <input id="cells-file" type="file" accept=".txt,text/plain" hidden />
               <div class="buttons">
                 <button type="button" id="open-file" class="quiet">Open file</button>
-                <button type="button" id="load" class="quiet">Load</button>
-                <button type="button" id="save" class="quiet">Save</button>
-                <button type="button" id="download" class="quiet">Download</button>
+                <button type="button" id="apply" class="quiet">Apply to grid</button>
+                <button type="button" id="save-file" class="quiet">Save file</button>
+                <button type="button" id="save-start" class="quiet">
+                  Save starting cells
+                </button>
               </div>
               <p
                 id="cells-message"

@@ -176,3 +176,12 @@ built.
   misspelling. The package is `conway`, the commands are `conway` and `conway-web`, and
   the repo is `abhydesai/conway`. The entries above keep the old name.
 - Rejected or not built: keeping the name convey.
+
+### 2026-12-09: The cells text box shows the grid's cells, and each save is one step
+
+- Why: the user left the design to the agent. The box was empty until "Save" was
+  pressed, and saving a file took "Save" and then "Download". The box now follows the
+  grid, "Apply to grid" replaces "Load", "Save file" saves the cells on the grid, and
+  "Save starting cells" saves generation 0's. "Open file" still puts the file's cells on
+  the grid, as decided on 2026-12-08.
+- Rejected or not built: the "Load", "Save" and "Download" buttons.

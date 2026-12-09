@@ -69,7 +69,7 @@ cell that fits. There is no zooming or panning.
   follows the pointer, snapped to the grid. A pattern that would put any cell outside the
   grid is not placed, and its outline shows that it does not fit. Placing adds cells and
   removes none. A placed pattern is ordinary alive cells and cannot be picked up again.
-- **Starting cells.** Any edit (a click, a drag, a placed pattern, a load, a resize,
+- **Starting cells.** Any edit (a click, a drag, a placed pattern, applied text, a resize,
   Clear) makes the cells shown the starting cells at generation 0. Edits are disabled
   while a run is going.
 - **Step.** Advances one generation. Disabled at generation N and while a run is going.
@@ -81,14 +81,19 @@ cell that fits. There is no zooming or panning.
   answers arrive.
 - **Reset.** Returns to the starting cells at generation 0.
 - **Counters.** The generation as "37 of 100" and the number of alive cells.
-- **Cells text.** A text box, "Open file", "Load", "Save" and "Download". "Open file"
-  reads the file into the box and loads it. "Load" reads the box's text in the command's
-  `(x, y)` form and replaces the grid's cells. A line that is not a cell shows the
-  command's own message with its line number, and nothing is loaded. A file with any cell
-  outside the grid is not loaded, with a message. "Save" writes the cells shown into the
-  box, sorted by x and then y, and "Download" saves the box as `cells.txt`. The cells
-  text's messages are written in its panel, which would cover the grid's foot on a small
-  screen.
+- **Cells text.** A panel with a text box, "Open file", "Apply to grid", "Save file" and
+  "Save starting cells". The box shows the cells on the grid in the command's `(x, y)`
+  form, sorted by x and then y. It is filled when the panel opens and again when the
+  grid changes; during a run, when the run pauses or ends. Text typed or pasted into it
+  stays until it is applied or the panel is closed and opened again. "Apply to grid"
+  replaces the grid's cells with the box's. "Open file" reads a file into the box and
+  applies it. A line that is not a cell shows the command's own message with its line
+  number, and the grid does not change. Text with any cell outside the grid is not
+  applied, with a message. "Save file" saves the cells on the grid as `cells.txt`, and
+  "Save starting cells" saves generation 0's cells as `cells-start.txt`; neither saves
+  text typed and not applied. The cells text's messages are written in its panel, which
+  would cover the grid's foot on a small screen. The next action on the page, or closing
+  the panel, clears them.
 - **Edge notice.** From the first generation in which a birth outside the grid was
   left out, the page says that the pattern reached the edge and that the command,
   whose grid is far larger, may give a different result from there on.
@@ -124,7 +129,7 @@ cell that fits. There is no zooming or panning.
 | `life-server.js` | The four requests to the server. |
 | `run-loop.js` | Go, pause and speed. |
 | `pattern-palette.js` | The palette and its dragging. |
-| `cells-text.js` | The cells text box and its buttons: Open file, Load, Save and Download. |
+| `cells-text.js` | The cells text box and its buttons: Open file, Apply to grid, Save file and Save starting cells. |
 | `main.js` | Connecting the controls to the modules above. |
 
 **One set of rules.** The page computes no generation and parses no cells text. Every
