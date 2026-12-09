@@ -99,23 +99,56 @@ test("the bar stays on one line inside the page at the largest counts", async ({
   expect(box.scroll).toBeLessThanOrEqual(0);
 });
 
-test("the grid keeps its size when the edge notice and a message appear", async ({
-  page,
-}) => {
-  const height = () => page.locator("#grid").evaluate((grid) => grid.clientHeight);
-  const before = await height();
+test("the edge notice and a message take no room from the grid", async ({ page }) => {
+  const room = () => page.locator("#sheet").evaluate((sheet) => sheet.clientHeight);
+  const before = await room();
+  // Shown as the page shows them, and measured while both are on screen.
   await page.evaluate(() => {
     /** @type {any} */ (document.getElementById("edge-notice")).hidden = false;
     /** @type {any} */ (document.getElementById("message")).textContent =
       "The Glider does not fit there: part of it would be outside.";
   });
-  await clickCell(page, 3, 7);
-  expect(await height()).toBe(before);
+  await expect(page.locator("#edge-notice")).toBeVisible();
+  await expect(page.locator("#message")).toBeVisible();
+  expect(await room()).toBe(before);
   const clipped = await page.evaluate(() => {
     const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
     return rect("#grid").bottom - rect("#sheet").bottom;
   });
   expect(clipped).toBeLessThanOrEqual(0);
+});
+
+test("a grid taller than a short window's room can be scrolled to its last row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await page.locator("#height").fill("500");
+  await page.locator("#height").press("Enter");
+  const below = await page.evaluate(() => {
+    const sheet = /** @type {HTMLElement} */ (document.getElementById("sheet"));
+    const grid = /** @type {HTMLElement} */ (document.getElementById("grid"));
+    sheet.scrollTop = sheet.scrollHeight;
+    return {
+      // A person can scroll the sheet only if its overflow is not hidden.
+      scrolls: getComputedStyle(sheet).overflowY,
+      bottom: grid.getBoundingClientRect().bottom - sheet.getBoundingClientRect().bottom,
+      top: sheet.scrollTop,
+    };
+  });
+  expect(below.scrolls).toBe("auto");
+  expect(below.bottom).toBeLessThanOrEqual(0);
+  expect(below.top).toBeGreaterThan(0);
+});
+
+test("in a window 320 wide the play buttons stay inside it", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const over = await page.evaluate(
+    () =>
+      /** @type {HTMLElement} */ (
+        document.getElementById("clear")
+      ).getBoundingClientRect().right - innerWidth,
+  );
+  expect(over).toBeLessThanOrEqual(0);
 });
 
 test("in a narrow window the bar and the cells text stay in view", async ({ page }) => {

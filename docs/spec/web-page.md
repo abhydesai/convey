@@ -41,7 +41,8 @@ cell that fits. There is no zooming or panning.
 - The grid sits against the rail, under the bar's buttons. The page is as wide as the
   rail and the grid's column, in the middle of the window.
 - In a window of ordinary size nothing scrolls. In a narrow window the rail moves below
-  the grid.
+  the grid. In a window too short for the grid at one pixel a cell, the grid's sheet
+  scrolls.
 - The edge notice has its own two lines under the grid, kept free at all times, and a
   message is written over the foot of the grid until the next action, so neither
   changes the grid's size.
@@ -59,7 +60,8 @@ cell that fits. There is no zooming or panning.
   it passes over with the state the first cell was switched to. "Clear" empties the
   grid.
 - **Patterns.** A palette in the rail lists the patterns in the table below, each with
-  a note on what it does, such as "Never changes" for the block. Dragging
+  a note on what it does when nothing is in its way, such as "Never changes" for the
+  block; beside the grid's edge or other cells a pattern can end differently. Dragging
   one onto the grid and dropping it places the pattern with its top-left corner at the
   cell under the pointer. Picking one and then clicking the grid does the same, once;
   a pattern that does not fit stays picked for another try, and Escape or a second
@@ -182,9 +184,11 @@ Each of these is checked by a test.
    file of `page/` as it is in the repo.
 10. Switching a cell twice restores the cells. After any edit the generation is 0 and
     the starting cells equal the cells shown. Reset restores them. Clear leaves none.
-11. From generation g below N, Go sends exactly N minus g requests and stops at N. No
-    request is sent before the last one is answered. An answer that arrives after
-    Pause, Reset, Clear or an edit changes nothing.
+11. From generation g below N, a run that keeps a cell alive sends exactly N minus g
+    requests and stops at N. A run stops earlier at the generation where no cell is
+    left alive, and Go on a grid with no alive cells sends no request. No request is
+    sent before the last one is answered. An answer that arrives after Pause, Reset,
+    Clear or an edit changes nothing.
 12. A drop places every cell of the pattern or none. Each pattern's smallest x and y
     are 0. The glider after 4 generations is itself moved one cell in x and one in y.
 13. For any grid size and window size where one pixel per cell fits, the drawn grid

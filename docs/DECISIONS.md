@@ -151,9 +151,11 @@ built.
 ### 2026-12-08: A run stops when no cell is left alive, and the grid opens at 50 by 50
 
 - Why: the user's choices. Once no cell is alive every later generation is empty, so
-  running on to N shows nothing. Each pattern in the palette also carries a note on
-  what it does, since a pattern that never changes looked like a page that did not
-  work.
+  running on to N shows nothing. This changes the entry of the same day "On the page,
+  Step and Go both stop at generation N": N is still the last generation a run can
+  reach, and a run can now end before it. Each pattern in the palette also carries a
+  note on what it does, since a pattern that never changes looked like a page that did
+  not work.
 - Rejected or not built: a grid that opens at 100 by 100, as the first version did.
 
 ### 2026-12-08: The palette gets a seventh pattern, a row of 6 cells

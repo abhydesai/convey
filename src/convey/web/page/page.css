@@ -343,11 +343,13 @@ button.pattern:disabled svg {
   grid-area: sheet;
   position: relative;
   display: grid;
-  place-items: center start;
+  /* "safe" keeps the top of a grid too tall for the room in reach: a 500-row grid in a
+     short window is drawn at one pixel a cell and the sheet scrolls to its last row. */
+  place-items: safe center start;
   min-width: 0;
   min-height: 0;
   padding: 0.5rem;
-  overflow: hidden;
+  overflow: auto;
 }
 
 #grid {
@@ -449,6 +451,10 @@ textarea {
 
   /* The bar is the window's width here, so its parts may wrap, and the play controls
      take their own width again. */
+  .buttons {
+    flex-wrap: wrap;
+  }
+
   .play {
     flex: 1 1 100%;
     contain: none;
