@@ -1,27 +1,27 @@
-# convey
+# Conway's Game of Life
 
-convey is a command-line program that runs Conway's Game of Life on a grid whose x and
+conway is a command-line program that runs Conway's Game of Life on a grid whose x and
 y coordinates are signed 64-bit integers. It reads a list of alive cells, runs a given
 number of generations, and prints the alive cells of the last one, as a list or as text
-pictures. A second command, `convey-web`, opens a page in the browser where the
+pictures. A second command, `conway-web`, opens a page in the browser where the
 starting cells are drawn on a grid and the generations play as an animation.
 
 ## Installing it
 
-convey needs Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Install the
+conway needs Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Install the
 command with:
 
 ```
-uv tool install git+https://github.com/abhydesai/convey
+uv tool install git+https://github.com/abhydesai/conway
 ```
 
 To run either command from a clone of this repo instead, put `uv run` before it in the
-repo's folder: `uv run convey` and `uv run convey-web`.
+repo's folder: `uv run conway` and `uv run conway-web`.
 
 ## Running it
 
 ```
-convey [FILE] --generations N [--render]
+conway [FILE] --generations N [--render]
 ```
 
 `FILE` holds one alive cell per line, written `(x, y)`. Without `FILE`, the cells are
@@ -29,7 +29,7 @@ read from standard input. For example, three cells in a row turn into a column a
 one generation:
 
 ```
-$ printf '(0, 1)\n(1, 1)\n(2, 1)\n' | convey --generations 1
+$ printf '(0, 1)\n(1, 1)\n(2, 1)\n' | conway --generations 1
 (1, 0)
 (1, 1)
 (1, 2)
@@ -39,7 +39,7 @@ With `--render`, each group of nearby alive cells up to 100 by 100 is printed as
 picture, `#` for an alive cell:
 
 ```
-$ printf '(0, 1)\n(1, 1)\n(2, 1)\n' | convey --generations 1 --render
+$ printf '(0, 1)\n(1, 1)\n(2, 1)\n' | conway --generations 1 --render
 group 1 of 1: 1 by 3, top-left (1, 0)
 #
 #
@@ -52,17 +52,17 @@ group 1 of 1: 1 by 3, top-left (1, 0)
 ## The web page
 
 ```
-convey-web [--port N]
+conway-web [--port N]
 ```
 
-From a clone of this repo, that is `uv run convey-web`.
+From a clone of this repo, that is `uv run conway-web`.
 
 It serves the page on `127.0.0.1`, opens it in the default browser and prints its
 address. Ctrl-C stops it. On the page, cells are drawn by clicking and dragging, or
 placed from a palette of patterns such as the glider, and Go plays the generations up to
 generation N. The page's grid is at most 500 by 500 cells, and cells outside it are
 always dead; the page says when a pattern reaches the edge, since from there the
-`convey` command, whose grid is far larger, may give a different result. The cells text
+`conway` command, whose grid is far larger, may give a different result. The cells text
 box reads and writes the same `(x, y)` form as the command.
 
 ![A run on the page: a glider gun fires gliders across the grid for 120

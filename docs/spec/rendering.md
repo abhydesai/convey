@@ -23,7 +23,7 @@ its top-left corner. Groups are printed in order of their top-left corner, by x 
 then by y, with a blank line between them. Groups with the same top-left corner are
 ordered by their smallest cell, by x and then by y.
 
-With the input shown in [command.md](command.md), `convey --generations 1 --render`
+With the input shown in [command.md](command.md), `conway --generations 1 --render`
 prints:
 
 ```

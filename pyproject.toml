@@ -1,5 +1,5 @@
 [project]
-name = "convey"
+name = "conway"
 version = "0.0.0"
 description = "Runs Conway's Game of Life on a grid of signed 64-bit coordinates."
 requires-python = ">=3.11"
@@ -12,8 +12,8 @@ dependencies = []
 dev = ["lefthook", "pytest", "pytest-cov", "ruff", "ty"]
 
 [project.scripts]
-convey = "convey.cli:main"
-convey-web = "convey.web.server:main"
+conway = "conway.cli:main"
+conway-web = "conway.web.server:main"
 
 [build-system]
 requires = ["uv_build>=0.12.6,<0.13"]
@@ -30,4 +30,4 @@ max-complexity = 15
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=convey --cov-report=term-missing --cov-fail-under=80"
+addopts = "--cov=conway --cov-report=term-missing --cov-fail-under=80"

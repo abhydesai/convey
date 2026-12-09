@@ -2,7 +2,7 @@
 
 import pytest
 
-from convey.cell_text import CellTextError, format_cells, read_cells
+from conway.cell_text import CellTextError, format_cells, read_cells
 
 LO, HI = -(2**63), 2**63 - 1
 

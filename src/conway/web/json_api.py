@@ -9,15 +9,15 @@ from collections.abc import Callable, Iterable
 from dataclasses import asdict
 from typing import Any
 
-from convey.cell_text import format_cells, read_cells
-from convey.life import Cell, is_in_range
-from convey.web.bounded_grid import (
+from conway.cell_text import format_cells, read_cells
+from conway.life import Cell, is_in_range
+from conway.web.bounded_grid import (
     LIMITS,
     check_cells_inside,
     check_size,
     next_generation,
 )
-from convey.web.patterns import NOTES, PATTERNS
+from conway.web.patterns import NOTES, PATTERNS
 
 
 class BodyShapeError(ValueError):

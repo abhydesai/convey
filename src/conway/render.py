@@ -3,8 +3,8 @@
 from collections import defaultdict
 from collections.abc import Set as AbstractSet
 
-from convey.cell_text import format_cells
-from convey.life import NEIGHBOUR_OFFSETS, Cell
+from conway.cell_text import format_cells
+from conway.life import NEIGHBOUR_OFFSETS, Cell
 
 # Two cells are near when their x values and their y values each differ by at most this.
 NEAR_LIMIT = 8

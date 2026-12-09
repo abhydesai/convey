@@ -5,7 +5,7 @@ from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from typing import NamedTuple
 
-from convey.life import Cell, step
+from conway.life import Cell, step
 
 
 @dataclass(frozen=True)

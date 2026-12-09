@@ -81,7 +81,7 @@ export function createPalette(list, patterns, grid, page) {
       if (picked !== null) pick(null);
       dragged = pattern;
       // A type of its own, so a drop on a text box does not type the name into it.
-      event.dataTransfer.setData("application/x-convey-pattern", pattern.name);
+      event.dataTransfer.setData("application/x-conway-pattern", pattern.name);
       event.dataTransfer.effectAllowed = "copy";
     });
     button.addEventListener("dragend", () => {

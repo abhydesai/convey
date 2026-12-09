@@ -1,6 +1,6 @@
 # Code of conduct
 
-convey is maintained by one person. In its issues, pull requests and comments, discuss
+conway is maintained by one person. In its issues, pull requests and comments, discuss
 the work, not the person. Harassment, insults, discriminatory remarks, sexual content and
 posting someone's private information are not welcome here.
 

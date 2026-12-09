@@ -1,5 +1,5 @@
 {
-  "name": "convey",
+  "name": "conway",
   "private": true,
   "scripts": {
     "format": "uv run ruff format . && uv run ruff check --fix . && prettier --write .",

@@ -2,8 +2,8 @@
 
 import re
 
-from convey.life import Cell, run
-from convey.web.patterns import NOTES, PATTERNS
+from conway.life import Cell, run
+from conway.web.patterns import NOTES, PATTERNS
 
 GOSPER_GUN_TEXT = (
     "24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$"

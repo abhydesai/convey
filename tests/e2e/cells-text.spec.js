@@ -1,5 +1,5 @@
 // The cells text and the edge notice in a browser: the page's text matches what the
-// convey command prints, bad text shows the command's message, and a glider run into
+// conway command prints, bad text shows the command's message, and a glider run into
 // the edge shows the notice.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
   }
 });
 
-test("a loaded glider run to N of 8 saves what convey --generations 8 prints", async ({
+test("a loaded glider run to N of 8 saves what conway --generations 8 prints", async ({
   page,
 }) => {
   await loadText(page, glider);
@@ -42,7 +42,7 @@ test("a loaded glider run to N of 8 saves what convey --generations 8 prints", a
   await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.locator("#generation-counter")).toHaveText("8 of 8");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  const printed = execFileSync("uv", ["run", "convey", "--generations", "8"], {
+  const printed = execFileSync("uv", ["run", "conway", "--generations", "8"], {
     input: glider,
     encoding: "utf8",
   });

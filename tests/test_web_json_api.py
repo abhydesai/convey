@@ -5,10 +5,10 @@ from typing import Any
 
 import pytest
 
-from convey.cell_text import CellTextError, format_cells
-from convey.cli import main, read_input
-from convey.web import json_api
-from convey.web.patterns import PATTERNS
+from conway.cell_text import CellTextError, format_cells
+from conway.cli import main, read_input
+from conway.web import json_api
+from conway.web.patterns import PATTERNS
 
 GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
 

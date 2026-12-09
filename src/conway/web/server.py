@@ -1,4 +1,4 @@
-"""The convey-web command: a server on 127.0.0.1 for the page's files and its requests.
+"""The conway-web command: a server on 127.0.0.1 for the page's files and its requests.
 
 The server keeps nothing between requests. Its checks cover the normal ways a request
 goes wrong (another host, an unknown path, a body too large, not JSON, a body that
@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from typing import Any
 
-from convey.web.json_api import POST_ANSWERS, answer_setup
+from conway.web.json_api import POST_ANSWERS, answer_setup
 
 ERROR_EXIT_CODE = 2
 LARGEST_BODY = 8 * 2**20
@@ -33,7 +33,7 @@ def page_file(path: str) -> bytes | None:
     Only a file directly in `page/` matches, by its exact name, so `..` never does.
     """
     name = "index.html" if path == "/" else path.removeprefix("/")
-    for entry in files("convey.web").joinpath("page").iterdir():
+    for entry in files("conway.web").joinpath("page").iterdir():
         if entry.is_file() and entry.name == name:
             return entry.read_bytes()
     return None
@@ -135,19 +135,19 @@ def parse_port(text: str) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the convey-web command and return its exit code."""
+    """Run the conway-web command and return its exit code."""
     parser = argparse.ArgumentParser(
-        prog="convey-web", description="Serve convey's web page on this machine."
+        prog="conway-web", description="Serve conway's web page on this machine."
     )
     parser.add_argument("--port", type=parse_port, default=0, help="the port to use")
     args = parser.parse_args(argv)
     try:
         server = make_server(args.port)
     except OSError as error:
-        print(f"convey-web: {error}", file=sys.stderr)
+        print(f"conway-web: {error}", file=sys.stderr)
         return ERROR_EXIT_CODE
     address = f"http://127.0.0.1:{server.server_address[1]}/"
-    print(f"convey-web: the page is at {address} (Ctrl-C stops it)", flush=True)
+    print(f"conway-web: the page is at {address} (Ctrl-C stops it)", flush=True)
     # Some launchers wait for the browser to close, so the server must not wait on it.
     threading.Thread(target=open_browser, args=(address,), daemon=True).start()
     try:

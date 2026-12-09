@@ -1,11 +1,11 @@
-"""Tests of the convey command: input from a file or standard input, and the errors."""
+"""Tests of the conway command: input from a file or standard input, and the errors."""
 
 import io
 from pathlib import Path
 
 import pytest
 
-from convey.cli import main
+from conway.cli import main
 
 Capture = pytest.CaptureFixture[str]
 

@@ -2,13 +2,13 @@
 
 ## Reporting a vulnerability
 
-Report it privately at https://github.com/abhydesai/convey/security/advisories/new,
+Report it privately at https://github.com/abhydesai/conway/security/advisories/new,
 which is "Report a vulnerability" under this repo's Security tab. Only you and the
 maintainer can see the report. Do not open a public issue or a pull request for it.
 
 Say what is affected, how to reproduce it and what an attacker gains.
 
-convey is maintained by one person. There is no bounty and no promised answer time.
+conway is maintained by one person. There is no bounty and no promised answer time.
 The maintainer answers in the report's thread and credits you in the advisory if you
 wish.
 

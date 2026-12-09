@@ -1,7 +1,7 @@
 """The patterns of the page's palette, each as cells from its top-left corner, and a
 note on what each does."""
 
-from convey.life import Cell
+from conway.life import Cell
 
 # The Gosper glider gun is the 36 cells of the run-length text
 # 24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$

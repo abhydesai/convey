@@ -1,7 +1,7 @@
 # The command
 
 ```
-convey [FILE] --generations N [--render]
+conway [FILE] --generations N [--render]
 ```
 
 | Part | Meaning |
@@ -37,7 +37,7 @@ Given this input:
 (3000000000001, 3000000000001)
 ```
 
-`convey --generations 1` prints:
+`conway --generations 1` prints:
 
 ```
 (1, 0)

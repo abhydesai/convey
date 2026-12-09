@@ -1,25 +1,25 @@
 # The web page
 
 The page runs in the browser. The starting cells are drawn on a grid, and the
-generations play as an animation. A second command, `convey-web`, serves the page from
+generations play as an animation. A second command, `conway-web`, serves the page from
 the user's machine.
 
 ## The command
 
 ```
-convey-web [--port N]
+conway-web [--port N]
 ```
 
 It starts a server on the user's machine, opens the page in the default browser and
 prints the page's address. Without `--port` it takes a free port. If the browser cannot
-be opened, the printed address still works. Ctrl-C stops it. The existing `convey`
+be opened, the printed address still works. Ctrl-C stops it. The existing `conway`
 command does not change.
 
 ## The grid
 
 The page works on a grid whose width and height are set separately on the page. The
 top-left cell is (0, 0); x grows to the right and y grows downward, as in the pictures
-`convey --render` prints. Cells outside the grid are always dead: nothing is born
+`conway --render` prints. Cells outside the grid are always dead: nothing is born
 there, and a cell at the edge counts only its neighbours inside the grid.
 
 | Setting | Smallest | Largest | When the page opens |
@@ -110,12 +110,12 @@ cell that fits. There is no zooming or panning.
 
 | Part | File | Holds |
 |---|---|---|
-| Rules, unchanged | `src/convey/life.py`, `cell_text.py` | `step`, `read_cells`, `format_cells`. |
-| Bounded grid | `src/convey/web/bounded_grid.py` | The limits, the grid's size, and one generation on it: `life.step`, then the cells outside the grid are dropped, noting whether any were. |
-| Patterns | `src/convey/web/patterns.py` | The patterns of the palette as named sets of cells, and a note on what each does. |
-| JSON API | `src/convey/web/json_api.py` | Plain functions from a decoded request to an answer, with the checks. No HTTP. |
-| Server | `src/convey/web/server.py` | `convey-web`: a standard-library HTTP server on `127.0.0.1` that serves the page's files and passes `/api/` requests to the JSON API. It keeps nothing between requests. |
-| Page | `src/convey/web/page/` | `index.html`, `page.css` and the JavaScript modules below, served as they are in the repo. |
+| Rules, unchanged | `src/conway/life.py`, `cell_text.py` | `step`, `read_cells`, `format_cells`. |
+| Bounded grid | `src/conway/web/bounded_grid.py` | The limits, the grid's size, and one generation on it: `life.step`, then the cells outside the grid are dropped, noting whether any were. |
+| Patterns | `src/conway/web/patterns.py` | The patterns of the palette as named sets of cells, and a note on what each does. |
+| JSON API | `src/conway/web/json_api.py` | Plain functions from a decoded request to an answer, with the checks. No HTTP. |
+| Server | `src/conway/web/server.py` | `conway-web`: a standard-library HTTP server on `127.0.0.1` that serves the page's files and passes `/api/` requests to the JSON API. It keeps nothing between requests. |
+| Page | `src/conway/web/page/` | `index.html`, `page.css` and the JavaScript modules below, served as they are in the repo. |
 
 | Page module | Holds |
 |---|---|
@@ -176,12 +176,12 @@ Each of these is checked by a test.
    marker cell, Step shows exactly that cell.
 4. Reading and writing cells text through the server gives what `read_cells` and
    `format_cells` give, with the same error messages. Text saved from the page and
-   passed to `convey --generations 0` prints the same text.
+   passed to `conway --generations 0` prints the same text.
 5. Sizes outside the limits, and cells outside the stated grid, are refused.
 6. The server's socket is bound to `127.0.0.1`, and the refusals of the table above
    hold.
 7. Only the page's own files are served; a path with `..` gets 404.
-8. Importing `convey.cli` does not import `convey.web`.
+8. Importing `conway.cli` does not import `conway.web`.
 9. `pyproject.toml` lists no runtime dependencies, and the built package holds every
    file of `page/` as it is in the repo.
 10. Switching a cell twice restores the cells. After any edit the generation is 0 and
@@ -206,5 +206,5 @@ Each of these is checked by a test.
 - Zooming and panning.
 - Putting the page on the internet.
 - A layout for every window size. The page is built for a laptop or desktop window.
-- `--width` and `--height` for the `convey` command, to reproduce a run that reached
+- `--width` and `--height` for the `conway` command, to reproduce a run that reached
   the page's edge.

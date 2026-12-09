@@ -18,12 +18,12 @@ a link to that file. A reader starts here and opens only the area files the task
 
 ## What the app does
 
-convey is a command-line program that runs Conway's Game of Life on a grid whose x and
+conway is a command-line program that runs Conway's Game of Life on a grid whose x and
 y coordinates are signed 64-bit integers. The command is for one person at a terminal. It reads a
 list of alive cells, runs a given number of generations, and prints the alive cells of
 the last one, as a list or as text pictures.
 
-A second command, `convey-web`, serves a page in the browser on the same machine. On
+A second command, `conway-web`, serves a page in the browser on the same machine. On
 the page the starting cells are drawn on a grid of at most 500 by 500 cells, and the
 generations play as an animation.
 
@@ -47,24 +47,24 @@ neighbours inside the range. The grid does not wrap around.
 - Hashlife or any other way of skipping generations.
 - Drawing the cells to an image file.
 - Other file formats, such as Life 1.06 or RLE.
-- Printing generations other than the last, in the `convey` command.
+- Printing generations other than the last, in the `conway` command.
 - A grid that wraps around or extends beyond the 64-bit range.
 - Rule sets other than Conway's.
 
 ## How it works
 
-![The parts of convey and the order data passes through them](images/architecture.svg)
+![The parts of conway and the order data passes through them](images/architecture.svg)
 
 The program stores the set of alive cells and nothing else, so memory and time grow
 with the number of alive cells and not with the size of the grid.
 
 | File | Holds |
 |---|---|
-| `src/convey/cli.py` | The command: arguments, reading, running, printing, errors. |
-| `src/convey/cell_text.py` | Reading cells from text and writing them as a list. |
-| `src/convey/life.py` | The range limits, `step` (one generation) and `run` (N generations). |
-| `src/convey/render.py` | Splitting cells into groups and drawing the pictures. |
-| `src/convey/web/` | The `convey-web` server, its JSON API and the page. |
+| `src/conway/cli.py` | The command: arguments, reading, running, printing, errors. |
+| `src/conway/cell_text.py` | Reading cells from text and writing them as a list. |
+| `src/conway/life.py` | The range limits, `step` (one generation) and `run` (N generations). |
+| `src/conway/render.py` | Splitting cells into groups and drawing the pictures. |
+| `src/conway/web/` | The `conway-web` server, its JSON API and the page. |
 
 **One generation.** For every alive cell, `step` adds one to a counter for each of its
 neighbours that lies inside the range. The next generation is every cell whose count is
@@ -73,11 +73,11 @@ enter the counter.
 
 ## Areas
 
-- **The command.** `convey [FILE] --generations N [--render]`: the input form, the list
+- **The command.** `conway [FILE] --generations N [--render]`: the input form, the list
   output and the errors. See [spec/command.md](spec/command.md).
 - **Rendering.** With `--render`, alive cells are split into groups of nearby cells and
   each group is drawn as a text picture. See [spec/rendering.md](spec/rendering.md).
-- **The web page.** `convey-web [--port N]` serves a page where the starting cells are
+- **The web page.** `conway-web [--port N]` serves a page where the starting cells are
   drawn on a bounded grid and the generations play. The server computes each generation
   with `life.step`, so the page holds no rule code. See
   [spec/web-page.md](spec/web-page.md).

@@ -1,10 +1,10 @@
 // Playwright for the page in Chromium: end-to-end tests in tests/e2e, against a
-// convey-web server started without opening a browser.
+// conway-web server started without opening a browser.
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 8731;
 const startServer =
-  "from convey.web.server import make_server; " + `make_server(${port}).serve_forever()`;
+  "from conway.web.server import make_server; " + `make_server(${port}).serve_forever()`;
 
 export default defineConfig({
   testDir: "tests/e2e",

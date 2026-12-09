@@ -5,7 +5,7 @@ import {
   fetchReadCells,
   fetchSetup,
   fetchWriteCells,
-} from "../../src/convey/web/page/life-server.js";
+} from "../../src/conway/web/page/life-server.js";
 
 /** Replace fetch with one that answers every request with the status and body. */
 function answerWith(status, body) {

@@ -1,7 +1,7 @@
 // Tests of the palette with fake page elements: picking, dragging and dropping, and the
 // palette held while a run is going (the placing itself is tested in grid-state's tests).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createPalette } from "../../src/convey/web/page/pattern-palette.js";
+import { createPalette } from "../../src/conway/web/page/pattern-palette.js";
 
 /** Return a fake element that records its attributes, children and listeners. */
 function fakeElement() {

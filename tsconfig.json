@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["*.config.js", "src/convey/web/page/**/*.js", "tests/**/*.js"]
+  "include": ["*.config.js", "src/conway/web/page/**/*.js", "tests/**/*.js"]
 }

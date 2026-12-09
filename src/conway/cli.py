@@ -1,12 +1,12 @@
-"""The convey command: read alive cells, run generations, print the last one."""
+"""The conway command: read alive cells, run generations, print the last one."""
 
 import argparse
 import sys
 from collections.abc import Sequence
 
-from convey.cell_text import CellTextError, format_cells, read_cells
-from convey.life import Cell, run
-from convey.render import render_groups
+from conway.cell_text import CellTextError, format_cells, read_cells
+from conway.life import Cell, run
+from conway.render import render_groups
 
 ERROR_EXIT_CODE = 2
 
@@ -29,7 +29,7 @@ def parse_generations(text: str) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Build the parser of the command's arguments."""
     parser = argparse.ArgumentParser(
-        prog="convey",
+        prog="conway",
         description="Run Conway's Game of Life on a grid of signed 64-bit coordinates.",
     )
     parser.add_argument(
@@ -67,12 +67,12 @@ def read_input(file: str | None) -> frozenset[Cell]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the convey command and return its exit code."""
+    """Run the conway command and return its exit code."""
     args = build_parser().parse_args(argv)
     try:
         cells = read_input(args.file)
     except (CellTextError, OSError) as error:
-        print(f"convey: {error}", file=sys.stderr)
+        print(f"conway: {error}", file=sys.stderr)
         return ERROR_EXIT_CODE
     last = run(cells, args.generations)
     sys.stdout.write(render_groups(last) if args.render else format_cells(last))

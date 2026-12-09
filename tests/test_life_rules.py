@@ -1,6 +1,6 @@
 """Tests of one generation of the Game of Life rules, away from the grid's edges."""
 
-from convey.life import step
+from conway.life import step
 
 
 def test_a_two_by_two_square_stays_the_same() -> None:
