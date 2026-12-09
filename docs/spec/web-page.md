@@ -93,7 +93,8 @@ cell that fits. There is no zooming or panning.
   "Save starting cells" saves generation 0's cells as `cells-start.txt`; neither saves
   text typed and not applied. The cells text's messages are written in its panel, which
   would cover the grid's foot on a small screen. The next action on the page, or closing
-  the panel, clears them.
+  the panel, clears them; one that arrives after the panel is closed is written under
+  the grid.
 - **Edge notice.** From the first generation in which a birth outside the grid was
   left out, the page says that the pattern reached the edge and that the command,
   whose grid is far larger, may give a different result from there on.

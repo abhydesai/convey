@@ -52,7 +52,11 @@ function fakeCellsText() {
       page.shown = next;
       controls.refresh();
     },
-    say: (text) => said.push(text),
+    // As main.js does, a message under the grid, or none, clears the panel's.
+    say: (text) => {
+      said.push(text);
+      elements.note.textContent = "";
+    },
     editable: () => page.editing,
     readCells: () => new Promise((resolve, reject) => answers.push({ resolve, reject })),
     writeCells: async (cells) => ({ text: JSON.stringify(cells) }),
@@ -74,16 +78,22 @@ function type(elements, text) {
   elements.box.fire("input");
 }
 
+/** Type text and press Apply to grid; the fake server's answer does not depend on it. */
+function applyTyped(elements) {
+  type(elements, "(2, 3)");
+  elements.apply.fire("click");
+}
+
 /** Let the controls' awaits run. */
 async function settle() {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 }
 
 describe("cells text", () => {
-  it("Apply to grid replaces the cells with the server's reading of the box", async () => {
+  it("Apply to grid replaces the cells with the box's, as the server reads it", async () => {
     const { elements, page } = fakeCellsText();
     page.shown = toggleCell(page.shown, 1, 1);
-    elements.apply.fire("click");
+    applyTyped(elements);
     page.answers[0].resolve({ cells: [[2, 3]] });
     await settle();
     expect(cellList(page.shown)).toEqual([[2, 3]]);
@@ -111,8 +121,8 @@ describe("cells text", () => {
 
   it("an answer or refusal for cells edited meanwhile changes nothing", async () => {
     const { elements, page } = fakeCellsText();
-    elements.apply.fire("click");
-    elements.apply.fire("click");
+    applyTyped(elements);
+    applyTyped(elements);
     const edited = (page.shown = toggleCell(page.shown, 4, 4));
     page.answers[0].resolve({ cells: [[2, 3]] });
     page.answers[1].reject(new Error("refused"));
@@ -121,17 +131,17 @@ describe("cells text", () => {
     expect(elements.note.textContent).toBe("");
   });
 
-  it("Apply to grid does nothing while a run is going, and setEnabled holds the buttons", () => {
+  it("Apply to grid does nothing during a run, and setEnabled holds the buttons", () => {
     const { elements, page, controls } = fakeCellsText();
     page.editing = false;
-    elements.apply.fire("click");
+    applyTyped(elements);
     expect(page.answers).toHaveLength(0);
     controls.setEnabled(false);
     expect(elements.apply.disabled && elements.open.disabled).toBe(true);
     expect(elements.saveFile.disabled || elements.saveStart.disabled).toBe(false);
   });
 
-  it("the box shows the grid's cells when the panel opens and after each edit", async () => {
+  it("the box shows the grid's cells on opening and after each edit", async () => {
     const { elements, page } = fakeCellsText();
     page.show(toggleCell(page.shown, 1, 2));
     await settle();
@@ -158,7 +168,7 @@ describe("cells text", () => {
     expect(elements.box.value).toBe("[[5,5]]");
   });
 
-  it("the box ends at the newest cells when the grid changes during a request", async () => {
+  it("the box ends at the newest cells after edits during a request", async () => {
     const { elements, page } = fakeCellsText();
     const writes = [];
     page.writeCells = (cells) =>
@@ -176,6 +186,17 @@ describe("cells text", () => {
     writes[1]();
     await settle();
     expect(elements.box.value).toBe("[[1,1],[2,2]]");
+  });
+
+  it("a request out when a run starts is not followed by more during it", async () => {
+    const { elements, page } = fakeCellsText();
+    let writes = 0;
+    page.writeCells = async () => ({ text: String(++writes) });
+    setOpen(elements, true);
+    page.editing = false;
+    page.show(applyGeneration(page.shown, [[5, 5]], false));
+    await settle();
+    expect(writes).toBe(1);
   });
 
   it("typed text stays when the grid changes, until the panel is reopened", async () => {
@@ -226,7 +247,7 @@ describe("cells text", () => {
     expect(elements.box.value).toBe("(2, 3)\n(4, 5)");
   });
 
-  it("the saves take the grid's cells and the starting cells, not typed text", async () => {
+  it("the saves take the grid's and the starting cells, not typed text", async () => {
     const { elements, page } = fakeCellsText();
     page.shown = toggleCell(page.shown, 1, 2);
     page.shown = applyGeneration(page.shown, [[5, 5]], false);
@@ -243,6 +264,8 @@ describe("cells text", () => {
 
   it("a save the server fails says so and saves no file", async () => {
     const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
     page.writeCells = async () => Promise.reject(new Error("stopped"));
     elements.saveFile.fire("click");
     await settle();
@@ -250,7 +273,7 @@ describe("cells text", () => {
     expect(page.downloads).toEqual([]);
   });
 
-  it("a box that could not be filled says so, and closing clears the message", async () => {
+  it("a box that could not be filled says so until the panel closes", async () => {
     const { elements, page } = fakeCellsText();
     page.writeCells = async () => Promise.reject(new Error("stopped"));
     setOpen(elements, true);
@@ -258,6 +281,91 @@ describe("cells text", () => {
     expect(elements.note.textContent).toBe("The cells could not be shown: stopped");
     setOpen(elements, false);
     expect(elements.note.textContent).toBe("");
+  });
+
+  it("Apply to grid does not undo an edit the box does not show yet", async () => {
+    const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
+    page.show(toggleCell(page.shown, 1, 2));
+    elements.apply.fire("click");
+    expect(page.answers).toHaveLength(0);
+    await settle();
+    elements.apply.fire("click");
+    expect(page.answers).toHaveLength(1);
+  });
+
+  it("Apply to grid does not use a box that could not be filled", async () => {
+    const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
+    page.writeCells = async () => Promise.reject(new Error("stopped"));
+    page.show(toggleCell(page.shown, 1, 2));
+    await settle();
+    elements.apply.fire("click");
+    expect(page.answers).toHaveLength(0);
+  });
+
+  it("a refusal after the panel has closed is shown under the grid", async () => {
+    const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    applyTyped(elements);
+    setOpen(elements, false);
+    page.answers[0].reject(new Error("refused"));
+    await settle();
+    expect(elements.note.textContent).toBe("");
+    expect(page.said.at(-1)).toBe("Nothing was applied: refused");
+  });
+
+  it("a late save failure leaves the message under the grid", async () => {
+    const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
+    page.writeCells = async () => Promise.reject(new Error("stopped"));
+    elements.saveFile.fire("click");
+    page.say("The run stopped.");
+    await settle();
+    expect(page.said.at(-1)).toBe("The run stopped.");
+    expect(elements.note.textContent).toBe("The cells could not be saved: stopped");
+  });
+
+  it("a fill that works clears the message of one that failed", async () => {
+    const { elements, page } = fakeCellsText();
+    const writeCells = page.writeCells;
+    page.writeCells = async () => Promise.reject(new Error("stopped"));
+    setOpen(elements, true);
+    await settle();
+    expect(elements.note.textContent).toContain("stopped");
+    page.writeCells = writeCells;
+    page.show(toggleCell(page.shown, 1, 2));
+    await settle();
+    expect(elements.box.value).toBe("[[1,2]]");
+    expect(elements.note.textContent).toBe("");
+  });
+
+  it("reopening the panel drops typed text when the grid has not changed", async () => {
+    const { elements } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
+    type(elements, "(7, 7)");
+    setOpen(elements, false);
+    setOpen(elements, true);
+    await settle();
+    expect(elements.box.value).toBe("[]");
+  });
+
+  it("a refused file's text stays in the box when the grid changes", async () => {
+    const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
+    elements.file.files = [{ text: async () => "(50, 6)\n" }];
+    elements.file.fire("change");
+    await settle();
+    page.answers[0].reject(new Error("outside the grid"));
+    await settle();
+    page.show(toggleCell(page.shown, 1, 2));
+    await settle();
+    expect(elements.box.value).toBe("(50, 6)\n");
   });
 
   it("Open file reads the chosen file into the box and applies it", async () => {
@@ -273,7 +381,7 @@ describe("cells text", () => {
 
   it("an Apply answer that arrives once a run has started changes nothing", async () => {
     const { elements, page } = fakeCellsText();
-    elements.apply.fire("click");
+    applyTyped(elements);
     page.editing = false;
     page.answers[0].resolve({ cells: [[2, 3]] });
     await settle();
@@ -282,6 +390,8 @@ describe("cells text", () => {
 
   it("a file that cannot be read says so and applies nothing", async () => {
     const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
     elements.file.files = [{ text: async () => Promise.reject(new Error("gone")) }];
     elements.file.fire("change");
     await settle();
@@ -291,7 +401,7 @@ describe("cells text", () => {
 
   it("a change to N made while an Apply is pending stays", async () => {
     const { elements, page } = fakeCellsText();
-    elements.apply.fire("click");
+    applyTyped(elements);
     page.shown = setGenerations(page.shown, 40);
     page.answers[0].resolve({ cells: [[2, 3]] });
     await settle();
@@ -301,8 +411,8 @@ describe("cells text", () => {
 
   it("an earlier Apply's answer does not win over a later one", async () => {
     const { elements, page } = fakeCellsText();
-    elements.apply.fire("click");
-    elements.apply.fire("click");
+    applyTyped(elements);
+    applyTyped(elements);
     page.answers[0].resolve({ cells: [[2, 3]] });
     await settle();
     page.answers[1].resolve({ cells: [[7, 7]] });

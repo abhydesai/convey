@@ -4,15 +4,20 @@
 // file" puts a file's cells on the grid, "Apply to grid" the box's, and the two saves
 // write the cells on the grid and the starting cells to a file. The server reads and
 // writes the text, so its messages are the command's own. They are written in the
-// panel's own `note`, which the open panel cannot cover.
+// panel's own `note`, which the open panel cannot cover, or under the grid once the
+// panel is closed.
 //
 // It is given what it touches: `state()` returns the state shown, `show(state)` shows a
-// new one, `say(text)` puts a message under the grid, `editable()` says whether edits are
-// allowed now, `readCells(width, height, text)` and `writeCells(cells)` are the server's
-// requests, and `download(name, text)` saves a file. A failed request is reported with
-// the server's message; this covers the normal ways one goes wrong (text that is not
-// cells, a server that stopped), not an adversarial setting.
+// new one, `say(text)` puts a message under the grid and clears `note`, `editable()` says
+// whether edits are allowed now, `readCells(width, height, text)` and
+// `writeCells(cells)` are the server's requests, and `download(name, text)` saves a
+// file. A failed request is reported with the server's message; this covers the normal
+// ways one goes wrong (text that is not cells, a server that stopped), not an
+// adversarial setting.
 import { cellList, replaceCells } from "./grid-state.js";
+
+// How the message starts when the box could not be filled.
+const NOT_SHOWN = "The cells could not be shown";
 
 /** Return what went wrong, from an Error thrown by a request. */
 function reason(error) {
@@ -35,17 +40,24 @@ export function createCellsText(elements, page) {
 
   // Whether the box holds text of the user's that is not on the grid.
   let typed = false;
-  // The version of the cells the box was last filled for, and whether a request to fill
-  // it is out.
+  // The version of the cells the box shows, null when it shows none, and whether a
+  // request to fill it is out.
   let filledVersion = null;
   let filling = false;
   // Counts the Applies sent, so only the newest one's answer is shown.
   let appliesSent = 0;
 
-  /** Show `text` in the panel, and clear the message under the grid. */
-  function say(text) {
-    page.say("");
-    note.textContent = text;
+  /** Say what failed: in the panel, leaving the message under the grid, which may say
+   * why a run stopped, or under the grid when the panel is closed. */
+  function sayFailure(text) {
+    if (panel.open) note.textContent = text;
+    else page.say(text);
+  }
+
+  /** Keep the user's text in the box until it is applied or the panel closes. */
+  function keepText() {
+    typed = true;
+    filledVersion = null;
   }
 
   /** Return whether the box should be filled with the cells on the grid. */
@@ -57,26 +69,27 @@ export function createCellsText(elements, page) {
   async function fillBox() {
     if (filling) return;
     filling = true;
+    let sent;
     do {
-      const sent = page.state();
+      sent = page.state();
       try {
         const { text } = await page.writeCells(cellList(sent));
-        if (!typed) box.value = text;
-      } catch (error) {
-        // The message under the grid stays: it may say why a run stopped.
-        if (panel.open && !typed) {
-          note.textContent = `The cells could not be shown: ${reason(error)}`;
+        if (!typed) {
+          box.value = text;
+          filledVersion = sent.version;
         }
+        if (note.textContent.startsWith(NOT_SHOWN)) note.textContent = "";
+      } catch (error) {
+        if (outOfDate()) note.textContent = `${NOT_SHOWN}: ${reason(error)}`;
       }
-      filledVersion = sent.version;
-    } while (outOfDate() && page.editable());
+      // After a failure, the same cells are asked for again only at the next refresh.
+    } while (outOfDate() && page.editable() && page.state().version !== sent.version);
     filling = false;
   }
 
   /** Fill the box when the panel opens; forget typed text and the message when it
    * closes. The browser may report the opening late, after the user has typed. */
   function openOrClose() {
-    filledVersion = null;
     if (panel.open) {
       if (outOfDate()) fillBox();
     } else {
@@ -98,9 +111,11 @@ export function createCellsText(elements, page) {
   async function applyText() {
     if (!page.editable()) return;
     const sent = page.state();
+    // Until the box shows the newest cells, applying it would undo the last change.
+    if (!typed && filledVersion !== sent.version) return;
     const text = box.value;
     const thisApply = ++appliesSent;
-    say("");
+    page.say("");
     try {
       const { cells } = await page.readCells(sent.width, sent.height, text);
       if (!mayShowAnswer(sent, thisApply)) return;
@@ -108,7 +123,8 @@ export function createCellsText(elements, page) {
       if (box.value === text) typed = false;
       page.show(replaceCells(page.state(), cells));
     } catch (error) {
-      if (mayShowAnswer(sent, thisApply)) say(`Nothing was applied: ${reason(error)}`);
+      if (mayShowAnswer(sent, thisApply))
+        sayFailure(`Nothing was applied: ${reason(error)}`);
     }
   }
 
@@ -118,28 +134,29 @@ export function createCellsText(elements, page) {
     if (!chosen) return;
     // Cleared now, so choosing the same file again later fires another change.
     file.value = "";
+    page.say("");
     try {
       box.value = await chosen.text();
     } catch (error) {
-      say(`The file could not be read: ${reason(error)}`);
+      sayFailure(`The file could not be read: ${reason(error)}`);
       return;
     }
-    typed = true;
+    keepText();
     await applyText();
   }
 
   /** Save the cells, a set of the state's, as a file with the name given. */
   async function save(name, cells) {
-    say("");
+    page.say("");
     try {
       page.download(name, (await page.writeCells(cellList({ cells }))).text);
     } catch (error) {
-      say(`The cells could not be saved: ${reason(error)}`);
+      sayFailure(`The cells could not be saved: ${reason(error)}`);
     }
   }
 
   panel.addEventListener("toggle", openOrClose);
-  box.addEventListener("input", () => (typed = true));
+  box.addEventListener("input", keepText);
   open.addEventListener("click", () => file.click());
   file.addEventListener("change", openFile);
   apply.addEventListener("click", applyText);

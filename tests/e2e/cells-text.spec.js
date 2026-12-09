@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
   }
 });
 
-test("after a glider runs to N of 8 the box shows what conway --generations 8 prints", async ({
+test("after a run to N of 8 the box shows what conway --generations 8 prints", async ({
   page,
 }) => {
   await applyText(page, glider);
@@ -101,7 +101,7 @@ async function savedFile(page, button) {
   return { name: download.suggestedFilename(), text };
 }
 
-test("after a step, one save has the cells shown and the other the starting cells", async ({
+test("after a step, the saves have the cells shown and the starting cells", async ({
   page,
 }) => {
   await applyText(page, "(4, 5)\n(5, 5)\n(6, 5)\n");
