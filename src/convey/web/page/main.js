@@ -38,6 +38,9 @@ function byId(id) {
 }
 
 const sheet = byId("sheet");
+const layout = /** @type {HTMLElement} */ (sheet.closest(".layout"));
+// The width, the same as in page.css, under which the rail moves below the grid.
+const RAIL_BELOW = "(max-width: 64rem)";
 const canvas = /** @type {HTMLCanvasElement} */ (byId("grid"));
 const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
 const buttons = {
@@ -61,6 +64,9 @@ let state;
 let fit;
 let speed;
 let stepping = false;
+// The generation the last Go started from, to tell a run that died from one that had
+// no alive cells to start with.
+let wentFrom = 0;
 let palette;
 let cellsText;
 // The cells of the outline of a pattern being placed, or null when there is none.
@@ -74,6 +80,7 @@ const loop = createRunLoop({
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   stopped: (error) => {
     if (error) message.textContent = `The run stopped: ${reason(error)}`;
+    else if (state.cells.size === 0) message.textContent = noCellsLeft();
     show(state);
   },
 });
@@ -85,6 +92,12 @@ let dragPointer = 0;
 let dragAlive = false;
 let lastCell = [0, 0];
 let lastInside = false;
+
+/** Return why a run ended, or did not start, with no cell alive. */
+function noCellsLeft() {
+  if (state.generation === wentFrom) return "There are no alive cells to run.";
+  return `The run stopped at generation ${state.generation}: no cell is left alive.`;
+}
 
 /** Return the grid colours from the page's stylesheet, light or dark. */
 function colors() {
@@ -104,10 +117,13 @@ function reason(error) {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Fit the canvas to the room the sheet gives it and draw the cells. */
+/** Fit the canvas to the room the window leaves beside the rail and draw the cells.
+ * The sheet's column is as wide as the canvas, so the room is measured from the
+ * window, not from the sheet. */
 function draw() {
   const style = getComputedStyle(sheet);
-  const roomWidth = sheet.clientWidth - parseFloat(style.paddingInline) * 2;
+  const beside = matchMedia(RAIL_BELOW).matches ? 0 : byId("rail").offsetWidth;
+  const roomWidth = layout.clientWidth - beside - parseFloat(style.paddingInline) * 2;
   const roomHeight = sheet.clientHeight - parseFloat(style.paddingBlock) * 2;
   fit = fitGrid(state.width, state.height, roomWidth, roomHeight);
   const ratio = window.devicePixelRatio || 1;
@@ -117,6 +133,10 @@ function draw() {
   canvas.height = Math.round(fit.pixelHeight * ratio);
   const shades = colors();
   drawGrid(context, fit, state.cells, shades, ratio);
+  // An empty grid at generation 0 says how to start, unless a pattern's outline is on
+  // it, which the words would cover.
+  byId("empty-hint").hidden =
+    state.cells.size > 0 || state.generation > 0 || outlined !== null;
   if (outlined !== null) {
     drawOutline(context, fit, outlined, insideGrid(state, outlined), shades, ratio);
   }
@@ -287,6 +307,7 @@ function goOrPause() {
       canvas.releasePointerCapture(dragPointer);
     }
     dragging = false;
+    wentFrom = state.generation;
     loop.go();
   }
   show(state);
@@ -321,6 +342,7 @@ async function start() {
       load: byId("load"),
       save: byId("save"),
       download: byId("download"),
+      note: byId("cells-message"),
     },
     {
       state: () => state,
@@ -352,7 +374,7 @@ async function start() {
   buttons.go.addEventListener("click", goOrPause);
   buttons.reset.addEventListener("click", () => stopAndShow(resetToStart));
   buttons.clear.addEventListener("click", () => stopAndShow(clearCells));
-  new ResizeObserver(() => show(state)).observe(sheet);
+  new ResizeObserver(() => show(state)).observe(layout);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
     show(state),
   );

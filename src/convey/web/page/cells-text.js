@@ -1,10 +1,11 @@
 // The cells text box and its buttons: "Open file" reads a file into the box and loads
 // it, "Load" replaces the grid's cells with the box's text, "Save" writes the cells
 // shown into the box, and "Download" saves the box as cells.txt. The server reads and
-// writes the text, so its messages are the command's own.
+// writes the text, so its messages are the command's own. They are written in the
+// panel's own `note`, which the open panel cannot cover.
 //
 // It is given what it touches: `state()` returns the state shown, `show(state)` shows a
-// new one, `say(text)` puts a message on the page, `editable()` says whether edits are
+// new one, `say(text)` puts a message under the grid, `editable()` says whether edits are
 // allowed now, and `readCells(width, height, text)` and `writeCells(cells)` are the
 // server's requests. A failed request is reported with the server's message; this
 // covers the normal ways one goes wrong (text that is not cells, a server that
@@ -18,7 +19,14 @@ function reason(error) {
 
 // Connect the box and the buttons, each an element of `elements`, to the page.
 export function createCellsText(elements, page) {
-  const { box, file, open, load, save, download } = elements;
+  const { box, file, open, load, save, download, note } = elements;
+
+  /** Show `text` in the panel, and clear the message under the grid. */
+  function say(text) {
+    note.textContent = text;
+    page.say("");
+  }
+
   // Counts the Loads sent, so only the newest one's answer is shown.
   let loadsSent = 0;
 
@@ -35,24 +43,24 @@ export function createCellsText(elements, page) {
     if (!page.editable()) return;
     const sent = page.state();
     const thisLoad = ++loadsSent;
-    page.say("");
+    say("");
     try {
       const { cells } = await page.readCells(sent.width, sent.height, box.value);
       if (mayShowAnswer(sent, thisLoad)) page.show(replaceCells(page.state(), cells));
     } catch (error) {
       if (mayShowAnswer(sent, thisLoad)) {
-        page.say(`Nothing was loaded: ${reason(error)}`);
+        say(`Nothing was loaded: ${reason(error)}`);
       }
     }
   }
 
   /** Write the cells shown into the box. */
   async function saveText() {
-    page.say("");
+    say("");
     try {
       box.value = (await page.writeCells(cellList(page.state()))).text;
     } catch (error) {
-      page.say(`The cells could not be saved: ${reason(error)}`);
+      say(`The cells could not be saved: ${reason(error)}`);
     }
   }
 
@@ -65,7 +73,7 @@ export function createCellsText(elements, page) {
     try {
       box.value = await chosen.text();
     } catch (error) {
-      page.say(`The file could not be read: ${reason(error)}`);
+      say(`The file could not be read: ${reason(error)}`);
       return;
     }
     await loadText();

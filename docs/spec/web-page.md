@@ -24,13 +24,30 @@ there, and a cell at the edge counts only its neighbours inside the grid.
 
 | Setting | Smallest | Largest | When the page opens |
 |---|---|---|---|
-| Width, in cells | 10 | 500 | 100 |
-| Height, in cells | 10 | 500 | 100 |
+| Width, in cells | 10 | 500 | 50 |
+| Height, in cells | 10 | 500 | 50 |
 | Generations, N | 1 | 10000 | 100 |
 | Speed, generations per second | 1 | 60 | 10 |
 
 The page fits the whole grid in the window, at the largest whole number of pixels per
 cell that fits. There is no zooming or panning.
+
+## How the page is laid out
+
+- A bar across the top holds what plays a run: Go, Step, Reset and Clear, the two
+  counters, and "Cells as text", which opens the cells text over the grid.
+- A rail on the left holds what sets a run up: the grid's size, N and speed, and the
+  patterns.
+- The grid sits against the rail, under the bar's buttons. The page is as wide as the
+  rail and the grid's column, in the middle of the window.
+- In a window of ordinary size nothing scrolls. In a narrow window the rail moves below
+  the grid. In a window too short for the grid at one pixel a cell, the grid's sheet
+  scrolls.
+- The edge notice has its own two lines under the grid, kept free at all times, and a
+  message is written over the foot of the grid, where it stays in view when the sheet
+  is scrolled, until the next action, so neither changes the grid's size.
+- An empty grid at generation 0 says how to start: draw cells or drag in a pattern,
+  then press Go.
 
 ## What the page does
 
@@ -42,7 +59,9 @@ cell that fits. There is no zooming or panning.
 - **Drawing.** A click switches a cell between alive and dead. A drag paints every cell
   it passes over with the state the first cell was switched to. "Clear" empties the
   grid.
-- **Patterns.** A palette beside the grid lists the patterns in the table below. Dragging
+- **Patterns.** A palette in the rail lists the patterns in the table below, each with
+  a note on what it does when nothing is in its way, such as "Never changes" for the
+  block; beside the grid's edge or other cells a pattern can end differently. Dragging
   one onto the grid and dropping it places the pattern with its top-left corner at the
   cell under the pointer. Picking one and then clicking the grid does the same, once;
   a pattern that does not fit stays picked for another try, and Escape or a second
@@ -55,7 +74,9 @@ cell that fits. There is no zooming or panning.
   while a run is going.
 - **Step.** Advances one generation. Disabled at generation N and while a run is going.
 - **Go.** Runs from the current generation to generation N at the set speed, then
-  stops. While it runs the button reads "Pause" and stops the run at the generation
+  stops. A run also stops at the generation where no cell is left alive, and the page
+  says which; Go on a grid with no alive cells says there is nothing to run. While it
+  runs the button reads "Pause" and stops the run at the generation
   shown. If the server is slower than the set speed, the run goes as fast as the
   answers arrive.
 - **Reset.** Returns to the starting cells at generation 0.
@@ -65,7 +86,9 @@ cell that fits. There is no zooming or panning.
   `(x, y)` form and replaces the grid's cells. A line that is not a cell shows the
   command's own message with its line number, and nothing is loaded. A file with any cell
   outside the grid is not loaded, with a message. "Save" writes the cells shown into the
-  box, sorted by x and then y, and "Download" saves the box as `cells.txt`.
+  box, sorted by x and then y, and "Download" saves the box as `cells.txt`. The cells
+  text's messages are written in its panel, which would cover the grid's foot on a small
+  screen.
 - **Edge notice.** From the first generation in which a birth outside the grid was
   left out, the page says that the pattern reached the edge and that the command,
   whose grid is far larger, may give a different result from there on.
@@ -80,6 +103,7 @@ cell that fits. There is no zooming or panning.
 | Glider | (0, 1) (1, 2) (2, 0) (2, 1) (2, 2) |
 | R-pentomino | (1, 0) (2, 0) (0, 1) (1, 1) (1, 2) |
 | Diehard | (6, 0) (0, 1) (1, 1) (1, 2) (5, 2) (6, 2) (7, 2) |
+| Row of 6 | (0, 0) (1, 0) (2, 0) (3, 0) (4, 0) (5, 0) |
 | Gosper glider gun | The 36 cells of the run-length text `24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$10bo5bo7bo$11bo3bo$12b2o!`, where `b` is a dead cell, `o` an alive one, `$` ends a row and a number repeats what follows it |
 
 ## How it works
@@ -88,7 +112,7 @@ cell that fits. There is no zooming or panning.
 |---|---|---|
 | Rules, unchanged | `src/convey/life.py`, `cell_text.py` | `step`, `read_cells`, `format_cells`. |
 | Bounded grid | `src/convey/web/bounded_grid.py` | The limits, the grid's size, and one generation on it: `life.step`, then the cells outside the grid are dropped, noting whether any were. |
-| Patterns | `src/convey/web/patterns.py` | The patterns of the palette as named sets of cells. |
+| Patterns | `src/convey/web/patterns.py` | The patterns of the palette as named sets of cells, and a note on what each does. |
 | JSON API | `src/convey/web/json_api.py` | Plain functions from a decoded request to an answer, with the checks. No HTTP. |
 | Server | `src/convey/web/server.py` | `convey-web`: a standard-library HTTP server on `127.0.0.1` that serves the page's files and passes `/api/` requests to the JSON API. It keeps nothing between requests. |
 | Page | `src/convey/web/page/` | `index.html`, `page.css` and the JavaScript modules below, served as they are in the repo. |
@@ -121,7 +145,7 @@ Bodies and answers are JSON, and a cell is `[x, y]`.
 
 | Route | Request | Answer |
 |---|---|---|
-| `GET /api/setup` | none | `{limits, patterns}`: the limits of the table above and the patterns |
+| `GET /api/setup` | none | `{limits, patterns}`: the limits of the table above and the patterns, each `{name, note, cells}` |
 | `POST /api/next-generation` | `{width, height, cells}` | `{cells, born_outside}` |
 | `POST /api/read-cells` | `{width, height, text}` | `{cells}` |
 | `POST /api/write-cells` | `{cells}` | `{text}` |
@@ -162,9 +186,11 @@ Each of these is checked by a test.
    file of `page/` as it is in the repo.
 10. Switching a cell twice restores the cells. After any edit the generation is 0 and
     the starting cells equal the cells shown. Reset restores them. Clear leaves none.
-11. From generation g below N, Go sends exactly N minus g requests and stops at N. No
-    request is sent before the last one is answered. An answer that arrives after
-    Pause, Reset, Clear or an edit changes nothing.
+11. From generation g below N, a run that keeps a cell alive sends exactly N minus g
+    requests and stops at N. A run stops earlier at the generation where no cell is
+    left alive, and Go on a grid with no alive cells sends no request. No request is
+    sent before the last one is answered. An answer that arrives after Pause, Reset,
+    Clear or an edit changes nothing.
 12. A drop places every cell of the pattern or none. Each pattern's smallest x and y
     are 0. The glider after 4 generations is itself moved one cell in x and one in y.
 13. For any grid size and window size where one pixel per cell fits, the drawn grid
@@ -179,5 +205,6 @@ Each of these is checked by a test.
 - A grid on the page that wraps around, or that shows part of the 64-bit grid.
 - Zooming and panning.
 - Putting the page on the internet.
+- A layout for every window size. The page is built for a laptop or desktop window.
 - `--width` and `--height` for the `convey` command, to reproduce a run that reached
   the page's edge.

@@ -1,5 +1,9 @@
 /* The page's look: graph paper in light mode, a blueprint in dark mode. The canvas
-   reads the --paper, --line and --cell colours from here. */
+   reads the --paper, --line and --cell colours from here.
+
+   The layout: a bar across the top with the controls that play a run, a rail on the
+   left with what sets a run up (the grid's size, N and speed, the patterns), and the
+   grid in the room that is left. Nothing scrolls in a window of ordinary size. */
 
 :root {
   --page: #e2e8ee;
@@ -45,84 +49,93 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 17rem;
+  /* The second column is as wide as the grid drawn in it, and the two columns sit in
+     the middle of the window, so a wide window leaves no gap inside the page. */
+  grid-template-columns: 16rem minmax(47rem, auto);
+  justify-content: center;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "bar bar"
+    "rail sheet"
+    "rail notes";
   height: 100vh;
   height: 100dvh;
 }
 
-/* The grid sits against the control column, so the two read as one piece. */
-.sheet {
+/* The bar: the name over the rail, and over the grid what plays a run, in the order it
+   is used, so the buttons start at the grid's left edge. */
+.bar {
+  grid-area: bar;
   display: grid;
-  place-items: center end;
-  min-width: 0;
-  min-height: 0;
-  padding: 1rem;
-  overflow: hidden;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--line);
 }
 
-#grid {
-  display: block;
-  touch-action: none;
-  cursor: crosshair;
-  box-shadow: 0 0 0 1px var(--line);
+.bar h1 {
+  padding-left: 1rem;
 }
 
-.controls {
-  padding: 1.5rem 1.5rem 2rem 1rem;
-  overflow-y: auto;
+.play {
+  /* The bar and the notes take the page's width and do not set it. */
+  contain: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding-inline: 0.5rem 1rem;
+  /* One line always: a bar that wrapped would change the grid's room, and the grid's
+     size sets the bar's width. The column's least width keeps the line from spilling. */
+  white-space: nowrap;
 }
 
 h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
-.lede {
-  margin: 0.25rem 0 1.75rem;
-  color: var(--quiet);
+.buttons {
+  display: flex;
+  gap: 0.5rem;
 }
 
-.generation,
-.alive {
+.cells-panel .buttons {
+  flex-wrap: wrap;
+}
+
+/* The counters keep the room of their longest text, one over the other, so the bar's
+   line is the same length at every generation. */
+.counters {
+  display: grid;
+  width: 13.5rem;
   margin: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: var(--quiet);
   font-variant-numeric: tabular-nums;
 }
 
-.generation {
-  color: var(--quiet);
-}
-
-.generation output {
-  display: block;
-  font-size: 2.25rem;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--text);
-}
-
-.alive {
-  margin-top: 0.5rem;
-  color: var(--quiet);
-}
-
-.alive output {
+.counters output {
   font-weight: 600;
   color: var(--text);
 }
 
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.5rem 0;
+#generation-counter {
+  font-size: 1.0625rem;
+}
+
+/* Go and Pause are one button; it keeps the wider word's width. */
+#go {
+  min-width: 5.5rem;
 }
 
 button {
   font: inherit;
   font-weight: 600;
-  padding: 0.45rem 1.4rem;
+  padding: 0.4rem 1.4rem;
   color: var(--paper);
   background: var(--cell);
   border: 1px solid var(--cell);
@@ -144,97 +157,82 @@ button:disabled {
   cursor: default;
 }
 
-.palette {
-  margin: 0 0 1.5rem;
-  padding: 0;
-  border: 0;
+/* The cells text opens from the bar's end, over the grid, and closes again. */
+.cells-text {
+  position: relative;
+  margin-left: auto;
 }
 
-.palette legend {
-  padding: 0;
-  font-weight: 600;
-}
-
-.hint {
-  margin: 0.25rem 0 0.6rem;
-  font-size: 0.875rem;
-  color: var(--quiet);
-}
-
-.patterns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
+/* No disclosure triangle: beside Go it reads as a play button. */
+.cells-text summary {
   list-style: none;
+  padding: 0.4rem 0.9rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
 }
 
-/* Each pattern is a scrap of the grid's paper with its cells drawn on it. */
-button.pattern {
-  display: grid;
-  gap: 0.3rem;
-  justify-items: start;
-  width: 100%;
-  padding: 0.45rem 0.5rem 0.4rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-align: left;
-  color: var(--text);
+.cells-text summary::-webkit-details-marker {
+  display: none;
+}
+
+.cells-text[open] summary {
   background: var(--paper);
-  border: 1px solid var(--line);
-  cursor: grab;
 }
 
-button.pattern svg {
-  width: 100%;
-  height: 1.6rem;
-  fill: var(--cell);
+.cells-panel {
+  position: absolute;
+  white-space: normal;
+  z-index: 1;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  width: 22rem;
+  padding: 0.75rem;
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 3px;
 }
 
-button.pattern[aria-pressed="true"] {
-  border-color: var(--focus);
-  box-shadow: inset 0 0 0 1px var(--focus);
+.cells-panel .buttons {
+  margin-top: 0.6rem;
 }
 
-button.pattern:disabled {
-  color: var(--quiet);
-  cursor: default;
-}
-
-button.pattern:disabled svg {
-  fill: var(--quiet);
-}
-
-#grid.placing {
-  cursor: copy;
+.rail {
+  grid-area: rail;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0.6rem 0.5rem 0.4rem 1rem;
+  overflow-y: auto;
 }
 
 .settings {
   display: grid;
-  grid-template-columns: auto 6rem;
-  gap: 0.5rem 0.75rem;
+  grid-template-columns: 1fr 5rem;
+  gap: 0.4rem 0.75rem;
   align-items: center;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.settings + .settings {
-  margin-top: 1.25rem;
-}
-
-.settings legend {
-  margin-bottom: 0.5rem;
+legend {
+  margin-bottom: 0.4rem;
   padding: 0;
   font-weight: 600;
+}
+
+.settings label {
+  font-size: 0.875rem;
 }
 
 input {
   font: inherit;
   font-variant-numeric: tabular-nums;
   width: 100%;
-  padding: 0.3rem 0.5rem;
+  padding: 0.2rem 0.5rem;
   color: var(--text);
   background: var(--control);
   border: 1px solid var(--border);
@@ -246,20 +244,148 @@ input {
   outline-offset: 2px;
 }
 
-.cells-text {
-  display: grid;
-  margin: 1.5rem 0 0;
+.palette {
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
-.cells-text legend {
-  padding: 0;
-  font-weight: 600;
+.palette legend {
+  margin-bottom: 0;
 }
 
-.cells-text .buttons {
-  margin: 0.6rem 0 0;
+.hint {
+  margin: 0.1rem 0 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--quiet);
+}
+
+.patterns {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each pattern is a scrap of the grid's paper: its cells and its name in a button, and
+   under the name a note on what it does. The button reaches over the whole scrap, so
+   it can be picked or dragged from anywhere on it. */
+.patterns li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 0 0.6rem;
+  padding: 0.15rem 0.5rem 0.2rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+button.pattern {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: grab;
+}
+
+button.pattern::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+button.pattern svg {
+  width: 100%;
+  height: 1.3rem;
+  fill: var(--cell);
+}
+
+.patterns .note {
+  grid-column: 2;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--quiet);
+}
+
+.patterns li:has(button[aria-pressed="true"]) {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+
+button.pattern:focus-visible {
+  outline: none;
+}
+
+.patterns li:has(button:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button.pattern:disabled {
+  color: var(--quiet);
+  cursor: default;
+}
+
+button.pattern:disabled svg {
+  fill: var(--quiet);
+}
+
+/* The stage holds the scrolling sheet and the message, so the message stays at the
+   foot of the room shown however far the sheet is scrolled. */
+.stage {
+  grid-area: sheet;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.sheet {
+  display: grid;
+  /* "safe" keeps the top of a grid too tall for the room in reach: a 500-row grid in a
+     short window is drawn at one pixel a cell and the sheet scrolls to its last row. */
+  place-items: safe center start;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+#grid {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+#grid.placing {
+  cursor: copy;
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* Written on the empty paper; clicks pass through it to the grid. */
+.empty-hint {
+  position: absolute;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  color: var(--quiet);
+  background: var(--paper);
+  pointer-events: none;
 }
 
 textarea {
@@ -274,32 +400,103 @@ textarea {
   resize: vertical;
 }
 
+/* Under the grid, the room of the edge notice's two lines is always kept, so the grid
+   does not change size when the notice appears. */
+.notes {
+  grid-area: notes;
+  contain: inline-size;
+  height: 2.75rem;
+  padding: 0 1rem 0 0.5rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.notes p {
+  margin: 0;
+}
+
 /* The edge notice reads as a margin note on the sheet, not as an error. */
 .notice {
-  margin: 1.5rem 0 0;
-  padding: 0.5rem 0.75rem;
+  padding-left: 0.6rem;
   border-left: 3px solid var(--focus);
-  background: var(--paper);
 }
 
+/* A message is written over the foot of the sheet until the next action clears it, so
+   it takes no room from the grid. Clicks pass through it. */
 .message {
-  min-height: 3em;
-  margin: 1.5rem 0 0;
+  position: absolute;
+  inset: auto 0.5rem 0.5rem;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
   color: var(--warning);
+  background: var(--page);
+  border-left: 3px solid var(--warning);
+  pointer-events: none;
 }
 
-@media (max-width: 45rem) {
+.message:empty,
+.cells-message:empty {
+  display: none;
+}
+
+/* The cells text's own messages are written in its panel, which would cover the
+   sheet's message on a small screen. */
+.cells-message {
+  margin: 0.6rem 0 0;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.875rem;
+  color: var(--warning);
+  border-left: 3px solid var(--warning);
+}
+
+@media (max-width: 64rem) {
   .layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: min(70vh, 100vw) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto min(70vh, 100vw) auto auto;
+    grid-template-areas:
+      "bar"
+      "sheet"
+      "notes"
+      "rail";
     height: auto;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  /* The bar is the window's width here, so its parts may wrap, and the play controls
+     take their own width again. */
+  .buttons {
+    flex-wrap: wrap;
+  }
+
+  .play {
+    flex: 1 1 100%;
+    contain: none;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .notes {
+    height: auto;
+    min-height: 2.75rem;
   }
 
   .sheet {
     place-items: center;
   }
 
-  .controls {
+  .rail {
     padding: 0.5rem 1rem 2rem;
+    overflow-y: visible;
+  }
+
+  .cells-panel {
+    width: min(22rem, 90vw);
   }
 }

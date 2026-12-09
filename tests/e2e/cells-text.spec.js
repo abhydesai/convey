@@ -23,6 +23,13 @@ async function loadText(page, text) {
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
+  // The cells text is closed when the page opens.
+  await page.getByText("Cells as text").click();
+  // These tests use cells up to 99, so the grid is made 100 by 100.
+  for (const id of ["width", "height"]) {
+    await page.locator(`#${id}`).fill("100");
+    await page.locator(`#${id}`).press("Enter");
+  }
 });
 
 test("a loaded glider run to N of 8 saves what convey --generations 8 prints", async ({
@@ -44,13 +51,31 @@ test("a loaded glider run to N of 8 saves what convey --generations 8 prints", a
 
 test("bad text shows the command's message and loads nothing", async ({ page }) => {
   await loadText(page, "(1, 2)\nnot a cell\n");
-  await expect(page.locator("#message")).toContainText(
+  await expect(page.locator("#cells-message")).toContainText(
     "line 2: not a cell in the (x, y) form: not a cell",
   );
   await expect(page.locator("#alive-counter")).toHaveText("0");
   await loadText(page, "(1, 2)\n(100, 3)\n");
-  await expect(page.locator("#message")).toContainText("(100, 3) is outside the grid");
+  await expect(page.locator("#cells-message")).toContainText(
+    "(100, 3) is outside the grid",
+  );
   await expect(page.locator("#alive-counter")).toHaveText("0");
+});
+
+test("on a small screen the open panel does not cover its own message", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await loadText(page, "(1, 2)\nnot a cell\n");
+  const note = page.locator("#cells-message");
+  await expect(note).toContainText("not a cell in the (x, y) form");
+  await note.scrollIntoViewIfNeeded();
+  const covered = await note.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return !element.contains(hit);
+  });
+  expect(covered).toBe(false);
 });
 
 test("a glider run into the edge shows the notice, and Reset hides it", async ({

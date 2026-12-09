@@ -1,4 +1,5 @@
-"""The patterns of the page's palette, each as cells from its top-left corner."""
+"""The patterns of the page's palette, each as cells from its top-left corner, and a
+note on what each does."""
 
 from convey.life import Cell
 
@@ -25,5 +26,17 @@ PATTERNS: dict[str, frozenset[Cell]] = {
     "Glider": frozenset({(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)}),
     "R-pentomino": frozenset({(1, 0), (2, 0), (0, 1), (1, 1), (1, 2)}),
     "Diehard": frozenset({(6, 0), (0, 1), (1, 1), (1, 2), (5, 2), (6, 2), (7, 2)}),
+    "Row of 6": frozenset((x, 0) for x in range(6)),
     "Gosper glider gun": GOSPER_GLIDER_GUN,
+}
+
+# What each pattern does, shown under its name in the palette.
+NOTES: dict[str, str] = {
+    "Block": "Never changes",
+    "Blinker": "Flips every generation",
+    "Glider": "Travels diagonally",
+    "R-pentomino": "Long, messy growth",
+    "Diehard": "Dies at generation 130",
+    "Row of 6": "Dies at generation 12",
+    "Gosper glider gun": "Fires a stream of gliders",
 }

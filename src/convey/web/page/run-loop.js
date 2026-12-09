@@ -1,5 +1,6 @@
-// Go, Pause and speed: running from the generation shown to generation N, one request
-// to the server per generation, with one request out at most.
+// Go, Pause and speed: running from the generation shown to generation N, or to the
+// generation where no cell is left alive, one request to the server per generation,
+// with one request out at most.
 //
 // The loop is given what it touches, so a test can give it a fake server and a fake
 // clock: `current()` returns the state shown, `show(state)` shows a new one,
@@ -24,7 +25,8 @@ export function createRunLoop(page) {
     page.stopped(error);
   }
 
-  /** Run from the generation shown until generation N, a pause or a failure. */
+  /** Run from the generation shown until generation N, no cell alive, a pause or a
+   * failure. */
   async function go() {
     if (running || waiting) return;
     running = true;
@@ -37,6 +39,8 @@ export function createRunLoop(page) {
       while (id === run) {
         sent = page.current();
         if (sent.generation >= sent.generations) break;
+        // With no cell alive, every later generation is empty too, so the run ends.
+        if (sent.cells.size === 0) break;
         const started = page.now();
         waiting = true;
         const answer = await page
@@ -55,6 +59,7 @@ export function createRunLoop(page) {
         // The answer goes on the state shown, so a change to N made meanwhile is kept.
         page.show(applyGeneration(shown, answer.cells, answer.born_outside));
         if (page.current().generation >= page.current().generations) break;
+        if (page.current().cells.size === 0) break;
         // A server slower than the speed sets the pace; then no wait is added.
         const wait = 1000 / page.speed() - (page.now() - started);
         if (wait > 0) await page.sleep(wait);

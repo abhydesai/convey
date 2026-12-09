@@ -21,6 +21,11 @@ async function dropPattern(page, name, x, y) {
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
+  // These tests use cells up to 99, so the grid is made 100 by 100.
+  for (const id of ["width", "height"]) {
+    await page.locator(`#${id}`).fill("100");
+    await page.locator(`#${id}`).press("Enter");
+  }
 });
 
 test("a dragged glider adds its five cells at the drop cell", async ({ page }) => {
@@ -77,6 +82,8 @@ test("a picked pattern that does not fit stays picked and places nothing", async
 });
 
 test("the palette is disabled while a run is going", async ({ page }) => {
+  // A blinker, so the run has cells to go on with.
+  for (const x of [4, 5, 6]) await clickCell(page, x, 5);
   await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.getByRole("button", { name: "Glider", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Pause" }).click();

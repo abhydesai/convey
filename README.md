@@ -15,7 +15,8 @@ command with:
 uv tool install git+https://github.com/abhydesai/convey
 ```
 
-To run it from a clone of this repo instead, use `uv run convey` in the repo's folder.
+To run either command from a clone of this repo instead, put `uv run` before it in the
+repo's folder: `uv run convey` and `uv run convey-web`.
 
 ## Running it
 
@@ -54,6 +55,8 @@ group 1 of 1: 1 by 3, top-left (1, 0)
 convey-web [--port N]
 ```
 
+From a clone of this repo, that is `uv run convey-web`.
+
 It serves the page on `127.0.0.1`, opens it in the default browser and prints its
 address. Ctrl-C stops it. On the page, cells are drawn by clicking and dragging, or
 placed from a palette of patterns such as the glider, and Go plays the generations up to
@@ -61,6 +64,14 @@ generation N. The page's grid is at most 500 by 500 cells, and cells outside it 
 always dead; the page says when a pattern reaches the edge, since from there the
 `convey` command, whose grid is far larger, may give a different result. The cells text
 box reads and writes the same `(x, y)` form as the command.
+
+![A run on the page: a glider gun fires gliders across the grid for 120
+generations](docs/images/web-page-run.gif)
+
+The whole page, with the grid's size, the run's settings and the patterns on the left:
+
+![The page with a glider gun at generation 100: the gun at the top left of the grid
+and three gliders on their way to the lower right](docs/images/web-page.png)
 
 `docs/spec/web-page.md` describes the page.
 

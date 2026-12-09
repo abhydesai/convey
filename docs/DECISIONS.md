@@ -138,3 +138,34 @@ built.
 
 - Why: it saves a click, and the text stays in the box to edit and load again.
 - Rejected or not built: an Open file that only fills the box, leaving Load to the user.
+
+### 2026-12-08: The page has a bar on top and a rail on the left, and is no wider than its content
+
+- Why: the first layout put every control in one column beside the grid. The column
+  was taller than the window, so the size inputs and the cells text were out of sight,
+  and a band beside the grid stayed empty. The user asked for a better layout, for the
+  buttons to sit over the grid, and for the page's width to be limited.
+- Rejected or not built: a page that opens with a pattern on the grid. An empty grid
+  shows a line on how to start instead.
+
+### 2026-12-08: A run stops when no cell is left alive, and the grid opens at 50 by 50
+
+- Why: the user's choices. Once no cell is alive every later generation is empty, so
+  running on to N shows nothing. This changes the entry of the same day "On the page,
+  Step and Go both stop at generation N": N is still the last generation a run can
+  reach, and a run can now end before it. Each pattern in the palette also carries a
+  note on what it does, since a pattern that never changes looked like a page that did
+  not work.
+- Rejected or not built: a grid that opens at 100 by 100, as the first version did.
+
+### 2026-12-08: The palette gets a seventh pattern, a row of 6 cells
+
+- Why: the user asked for another pattern that dies. A row of 6 is gone at generation
+  12, soon enough to watch, where Diehard takes until generation 130. This adds to the
+  entry of the same day on the palette's six patterns.
+- Rejected or not built: rows of 14 and 15 cells, which also die, later.
+
+### 2026-12-08: The page is built for a laptop or desktop window, not for every window size
+
+- Why: the user's choice. The page does not need to support every screen size.
+- Rejected or not built: a layout for every window size.
