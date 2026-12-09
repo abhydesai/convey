@@ -15,7 +15,8 @@ command with:
 uv tool install git+https://github.com/abhydesai/convey
 ```
 
-To run it from a clone of this repo instead, use `uv run convey` in the repo's folder.
+To run either command from a clone of this repo instead, put `uv run` before it in the
+repo's folder: `uv run convey` and `uv run convey-web`.
 
 ## Running it
 
@@ -53,6 +54,8 @@ group 1 of 1: 1 by 3, top-left (1, 0)
 ```
 convey-web [--port N]
 ```
+
+From a clone of this repo, that is `uv run convey-web`.
 
 It serves the page on `127.0.0.1`, opens it in the default browser and prints its
 address. Ctrl-C stops it. On the page, cells are drawn by clicking and dragging, or
