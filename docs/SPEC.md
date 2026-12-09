@@ -19,9 +19,13 @@ a link to that file. A reader starts here and opens only the area files the task
 ## What the app does
 
 convey is a command-line program that runs Conway's Game of Life on a grid whose x and
-y coordinates are signed 64-bit integers. It is for one person at a terminal. It reads a
+y coordinates are signed 64-bit integers. The command is for one person at a terminal. It reads a
 list of alive cells, runs a given number of generations, and prints the alive cells of
 the last one, as a list or as text pictures.
+
+A second command, `convey-web`, serves a page in the browser on the same machine. On
+the page the starting cells are drawn on a grid of at most 500 by 500 cells, and the
+generations play as an animation.
 
 ### The game
 
@@ -41,9 +45,9 @@ neighbours inside the range. The grid does not wrap around.
 ### What it leaves out
 
 - Hashlife or any other way of skipping generations.
-- Rendering every generation as an animation, or drawing in a window or to an image.
+- Drawing the cells to an image file.
 - Other file formats, such as Life 1.06 or RLE.
-- Printing generations other than the last.
+- Printing generations other than the last, in the `convey` command.
 - A grid that wraps around or extends beyond the 64-bit range.
 - Rule sets other than Conway's.
 
@@ -60,6 +64,7 @@ with the number of alive cells and not with the size of the grid.
 | `src/convey/cell_text.py` | Reading cells from text and writing them as a list. |
 | `src/convey/life.py` | The range limits, `step` (one generation) and `run` (N generations). |
 | `src/convey/render.py` | Splitting cells into groups and drawing the pictures. |
+| `src/convey/web/` | The `convey-web` server, its JSON API and the page. |
 
 **One generation.** For every alive cell, `step` adds one to a counter for each of its
 neighbours that lies inside the range. The next generation is every cell whose count is
@@ -72,3 +77,7 @@ enter the counter.
   output and the errors. See [spec/command.md](spec/command.md).
 - **Rendering.** With `--render`, alive cells are split into groups of nearby cells and
   each group is drawn as a text picture. See [spec/rendering.md](spec/rendering.md).
+- **The web page.** `convey-web [--port N]` serves a page where the starting cells are
+  drawn on a bounded grid and the generations play. The server computes each generation
+  with `life.step`, so the page holds no rule code. See
+  [spec/web-page.md](spec/web-page.md).

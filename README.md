@@ -3,7 +3,8 @@
 convey is a command-line program that runs Conway's Game of Life on a grid whose x and
 y coordinates are signed 64-bit integers. It reads a list of alive cells, runs a given
 number of generations, and prints the alive cells of the last one, as a list or as text
-pictures.
+pictures. A second command, `convey-web`, opens a page in the browser where the
+starting cells are drawn on a grid and the generations play as an animation.
 
 ## Installing it
 
@@ -46,6 +47,22 @@ group 1 of 1: 1 by 3, top-left (1, 0)
 
 `docs/spec/command.md` describes the input, the output and the errors, and
 `docs/spec/rendering.md` describes the pictures `--render` prints.
+
+## The web page
+
+```
+convey-web [--port N]
+```
+
+It serves the page on `127.0.0.1`, opens it in the default browser and prints its
+address. Ctrl-C stops it. On the page, cells are drawn by clicking and dragging, or
+placed from a palette of patterns such as the glider, and Go plays the generations up to
+generation N. The page's grid is at most 500 by 500 cells, and cells outside it are
+always dead; the page says when a pattern reaches the edge, since from there the
+`convey` command, whose grid is far larger, may give a different result. The cells text
+box reads and writes the same `(x, y)` form as the command.
+
+`docs/spec/web-page.md` describes the page.
 
 ## Working on it
 

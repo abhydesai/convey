@@ -2,6 +2,7 @@
 // convey command prints, bad text shows the command's message, and a glider run into
 // the edge shows the notice.
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { shownCells } from "./canvas-cells.js";
 
@@ -73,7 +74,9 @@ test("Download saves the box as cells.txt, and Open file loads a file", async ({
   await page.getByLabel(/per line/).fill(glider);
   const downloading = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download" }).click();
-  expect((await downloading).suggestedFilename()).toBe("cells.txt");
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("cells.txt");
+  expect(readFileSync(await download.path(), "utf8")).toBe(glider);
   await page.locator("#cells-file").setInputFiles({
     name: "blinker.txt",
     mimeType: "text/plain",

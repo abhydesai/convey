@@ -5,6 +5,7 @@ import { createCellsText } from "../../src/convey/web/page/cells-text.js";
 import {
   cellList,
   createState,
+  setGenerations,
   toggleCell,
 } from "../../src/convey/web/page/grid-state.js";
 
@@ -138,5 +139,26 @@ describe("cells text", () => {
     await settle();
     expect(page.said.at(-1)).toBe("The file could not be read: gone");
     expect(page.answers).toHaveLength(0);
+  });
+
+  it("a change to N made while a Load is pending stays", async () => {
+    const { elements, page } = fakeCellsText();
+    elements.load.fire("click");
+    page.shown = setGenerations(page.shown, 40);
+    page.answers[0].resolve({ cells: [[2, 3]] });
+    await settle();
+    expect(cellList(page.shown)).toEqual([[2, 3]]);
+    expect(page.shown.generations).toBe(40);
+  });
+
+  it("an earlier Load's answer does not win over a later Load", async () => {
+    const { elements, page } = fakeCellsText();
+    elements.load.fire("click");
+    elements.load.fire("click");
+    page.answers[0].resolve({ cells: [[2, 3]] });
+    await settle();
+    page.answers[1].resolve({ cells: [[7, 7]] });
+    await settle();
+    expect(cellList(page.shown)).toEqual([[7, 7]]);
   });
 });
