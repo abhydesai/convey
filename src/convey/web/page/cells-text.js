@@ -19,23 +19,28 @@ function reason(error) {
 // Connect the box and the buttons, each an element of `elements`, to the page.
 export function createCellsText(elements, page) {
   const { box, file, open, load, save, download } = elements;
+  // Counts the Loads sent, so only the newest one's answer is shown.
+  let loadsSent = 0;
 
   /** Return whether an answer for the `sent` state may still change the page: the
-   * cells have not changed since, and no run has started. */
-  function mayShowAnswer(sent) {
-    return page.state().version === sent.version && page.editable();
+   * cells have not changed since, no run has started, and no later Load was sent. */
+  function mayShowAnswer(sent, load) {
+    return page.state().version === sent.version && page.editable() && load === loadsSent;
   }
 
-  /** Replace the grid's cells with the box's text, unless the cells change meanwhile. */
+  /** Replace the grid's cells with the box's text, unless the cells change meanwhile.
+   * The loaded cells go on the state shown when the answer arrives, so a change to N
+   * made meanwhile stays. */
   async function loadText() {
     if (!page.editable()) return;
     const sent = page.state();
+    const thisLoad = ++loadsSent;
     page.say("");
     try {
       const { cells } = await page.readCells(sent.width, sent.height, box.value);
-      if (mayShowAnswer(sent)) page.show(replaceCells(sent, cells));
+      if (mayShowAnswer(sent, thisLoad)) page.show(replaceCells(page.state(), cells));
     } catch (error) {
-      if (mayShowAnswer(sent)) {
+      if (mayShowAnswer(sent, thisLoad)) {
         page.say(`Nothing was loaded: ${reason(error)}`);
       }
     }
