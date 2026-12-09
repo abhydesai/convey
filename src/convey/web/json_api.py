@@ -17,7 +17,7 @@ from convey.web.bounded_grid import (
     check_size,
     next_generation,
 )
-from convey.web.patterns import PATTERNS
+from convey.web.patterns import NOTES, PATTERNS
 
 
 class BodyShapeError(ValueError):
@@ -73,7 +73,8 @@ def answer_setup() -> dict[str, Any]:
     return {
         "limits": {name: asdict(setting) for name, setting in LIMITS.items()},
         "patterns": [
-            {"name": name, "cells": _as_json(cells)} for name, cells in PATTERNS.items()
+            {"name": name, "note": NOTES[name], "cells": _as_json(cells)}
+            for name, cells in PATTERNS.items()
         ],
     }
 

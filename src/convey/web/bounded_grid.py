@@ -18,8 +18,8 @@ class Setting:
 
 
 LIMITS = {
-    "width": Setting(10, 500, 100),
-    "height": Setting(10, 500, 100),
+    "width": Setting(10, 500, 50),
+    "height": Setting(10, 500, 50),
     "generations": Setting(1, 10000, 100),
     "speed": Setting(1, 60, 10),
 }

@@ -23,6 +23,13 @@ async function loadText(page, text) {
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
+  // The cells text is closed when the page opens.
+  await page.getByText("Cells as text").click();
+  // These tests use cells up to 99, so the grid is made 100 by 100.
+  for (const id of ["width", "height"]) {
+    await page.locator(`#${id}`).fill("100");
+    await page.locator(`#${id}`).press("Enter");
+  }
 });
 
 test("a loaded glider run to N of 8 saves what convey --generations 8 prints", async ({

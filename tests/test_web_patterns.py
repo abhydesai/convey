@@ -3,7 +3,7 @@
 import re
 
 from convey.life import Cell, run
-from convey.web.patterns import PATTERNS
+from convey.web.patterns import NOTES, PATTERNS
 
 GOSPER_GUN_TEXT = (
     "24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$"
@@ -68,3 +68,15 @@ def test_the_cells_of_the_small_patterns_match_the_spec() -> None:
     assert PATTERNS["R-pentomino"] == {(1, 0), (2, 0), (0, 1), (1, 1), (1, 2)}
     diehard = {(6, 0), (0, 1), (1, 1), (1, 2), (5, 2), (6, 2), (7, 2)}
     assert PATTERNS["Diehard"] == diehard
+
+
+def test_each_pattern_has_a_note_and_the_notes_hold_what_the_patterns_do() -> None:
+    assert list(NOTES) == list(PATTERNS)
+    assert run(PATTERNS["Block"], 7) == PATTERNS["Block"]
+    assert run(PATTERNS["Blinker"], 2) == PATTERNS["Blinker"]
+    assert len(run(PATTERNS["Diehard"], 129)) > 0
+    assert run(PATTERNS["Diehard"], 130) == frozenset()
+    gun = PATTERNS["Gosper glider gun"]
+    assert len(run(gun, 30)) == len(gun) + 5
+    r_pentomino = PATTERNS["R-pentomino"]
+    assert run(r_pentomino, 1000) != run(r_pentomino, 1001)

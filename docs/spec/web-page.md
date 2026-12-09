@@ -24,13 +24,26 @@ there, and a cell at the edge counts only its neighbours inside the grid.
 
 | Setting | Smallest | Largest | When the page opens |
 |---|---|---|---|
-| Width, in cells | 10 | 500 | 100 |
-| Height, in cells | 10 | 500 | 100 |
+| Width, in cells | 10 | 500 | 50 |
+| Height, in cells | 10 | 500 | 50 |
 | Generations, N | 1 | 10000 | 100 |
 | Speed, generations per second | 1 | 60 | 10 |
 
 The page fits the whole grid in the window, at the largest whole number of pixels per
 cell that fits. There is no zooming or panning.
+
+## How the page is laid out
+
+- A bar across the top holds what plays a run: Go, Step, Reset and Clear, the two
+  counters, and "Cells as text", which opens the cells text over the grid.
+- A rail on the left holds what sets a run up: the grid's size, N and speed, and the
+  patterns.
+- The grid sits against the rail, under the bar's buttons. The page is as wide as the
+  rail and the grid's column, in the middle of the window.
+- In a window of ordinary size nothing scrolls. In a narrow window the rail moves below
+  the grid.
+- An empty grid at generation 0 says how to start: draw cells or drag in a pattern,
+  then press Go.
 
 ## What the page does
 
@@ -42,7 +55,8 @@ cell that fits. There is no zooming or panning.
 - **Drawing.** A click switches a cell between alive and dead. A drag paints every cell
   it passes over with the state the first cell was switched to. "Clear" empties the
   grid.
-- **Patterns.** A palette beside the grid lists the patterns in the table below. Dragging
+- **Patterns.** A palette in the rail lists the patterns in the table below, each with
+  a note on what it does, such as "Never changes" for the block. Dragging
   one onto the grid and dropping it places the pattern with its top-left corner at the
   cell under the pointer. Picking one and then clicking the grid does the same, once;
   a pattern that does not fit stays picked for another try, and Escape or a second
@@ -55,7 +69,9 @@ cell that fits. There is no zooming or panning.
   while a run is going.
 - **Step.** Advances one generation. Disabled at generation N and while a run is going.
 - **Go.** Runs from the current generation to generation N at the set speed, then
-  stops. While it runs the button reads "Pause" and stops the run at the generation
+  stops. A run also stops at the generation where no cell is left alive, and the page
+  says which; Go on a grid with no alive cells says there is nothing to run. While it
+  runs the button reads "Pause" and stops the run at the generation
   shown. If the server is slower than the set speed, the run goes as fast as the
   answers arrive.
 - **Reset.** Returns to the starting cells at generation 0.

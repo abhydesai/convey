@@ -1,5 +1,6 @@
-// The palette of patterns beside the grid, and placing one: by dragging it onto the
-// grid with the browser's own drag and drop, or by picking it and then clicking a cell.
+// The palette of patterns in the rail beside the grid, and placing one: by dragging it
+// onto the grid with the browser's own drag and drop, or by picking it and then
+// clicking a cell.
 // While a pattern is dragged or picked, its outline follows the pointer on the grid.
 // Its Vitest tests use fake elements; Playwright drags in a real browser.
 //
@@ -30,6 +31,17 @@ function preview(cells) {
   return picture;
 }
 
+/** Return the note on what a pattern does, which describes its button. It sits beside
+ * the button, not in it, so the button's name stays the pattern's name alone. */
+function patternNote(pattern, button) {
+  const note = document.createElement("span");
+  note.className = "note";
+  note.id = `note-${pattern.name.toLowerCase().replaceAll(" ", "-")}`;
+  note.textContent = pattern.note ?? "";
+  button.setAttribute("aria-describedby", note.id);
+  return note;
+}
+
 /** Return the palette's button for a pattern. */
 function patternButton(pattern) {
   const button = document.createElement("button");
@@ -43,8 +55,8 @@ function patternButton(pattern) {
   return button;
 }
 
-// Fill the list with the patterns, each {name, cells}, and connect them to the grid's
-// canvas. Return the palette's controls for the page.
+// Fill the list with the patterns, each {name, note, cells}, and connect them to the
+// grid's canvas. Return the palette's controls for the page.
 export function createPalette(list, patterns, grid, page) {
   // The pattern picked and waiting for a click on the grid, and the one being dragged.
   let picked = null;
@@ -77,7 +89,7 @@ export function createPalette(list, patterns, grid, page) {
       page.outline(null, null);
     });
     const item = document.createElement("li");
-    item.append(button);
+    item.append(button, patternNote(pattern, button));
     list.append(item);
   });
 

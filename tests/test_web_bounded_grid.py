@@ -110,8 +110,8 @@ def test_cells_in_the_corners_of_the_grid_are_accepted() -> None:
 
 def test_the_limits_hold_the_values_of_the_spec() -> None:
     assert {name: astuple(setting) for name, setting in LIMITS.items()} == {
-        "width": (10, 500, 100),
-        "height": (10, 500, 100),
+        "width": (10, 500, 50),
+        "height": (10, 500, 50),
         "generations": (1, 10000, 100),
         "speed": (1, 60, 10),
     }

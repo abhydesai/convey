@@ -10,31 +10,49 @@
   </head>
   <body>
     <main class="layout">
-      <div class="sheet" id="sheet">
-        <canvas
-          id="grid"
-          role="img"
-          aria-label="The grid. Click a cell to switch it, or drag to paint cells."
-        ></canvas>
-      </div>
-      <div class="controls">
+      <header class="bar">
         <h1>convey</h1>
-        <p class="lede">Conway's Game of Life on a grid you draw on.</p>
 
-        <p class="generation">Generation <output id="generation-counter"></output></p>
-        <p class="alive"><output id="alive-counter"></output> alive cells</p>
+        <div class="play">
+          <div class="buttons">
+            <button type="button" id="go" disabled>Go</button>
+            <button type="button" id="step" class="quiet" disabled>Step</button>
+            <button type="button" id="reset" class="quiet" disabled>Reset</button>
+            <button type="button" id="clear" class="quiet" disabled>Clear</button>
+          </div>
 
-        <div class="buttons">
-          <button type="button" id="go" disabled>Go</button>
-          <button type="button" id="step" class="quiet" disabled>Step</button>
-          <button type="button" id="reset" class="quiet" disabled>Reset</button>
-          <button type="button" id="clear" class="quiet" disabled>Clear</button>
+          <p class="counters">
+            Generation <output id="generation-counter"></output>,
+            <output id="alive-counter"></output> alive
+          </p>
+
+          <details class="cells-text">
+            <summary>Cells as text</summary>
+            <div class="cells-panel">
+              <label for="cells-box" class="hint"
+                >One <code>(x, y)</code> per line, as the convey command reads
+                them.</label
+              >
+              <textarea id="cells-box" rows="10" spellcheck="false"></textarea>
+              <input id="cells-file" type="file" accept=".txt,text/plain" hidden />
+              <div class="buttons">
+                <button type="button" id="open-file" class="quiet">Open file</button>
+                <button type="button" id="load" class="quiet">Load</button>
+                <button type="button" id="save" class="quiet">Save</button>
+                <button type="button" id="download" class="quiet">Download</button>
+              </div>
+            </div>
+          </details>
         </div>
+      </header>
 
-        <fieldset class="palette">
-          <legend>Patterns</legend>
-          <p class="hint">Drag one onto the grid, or pick one and click a cell.</p>
-          <ul id="patterns" class="patterns"></ul>
+      <div class="rail" id="rail">
+        <fieldset class="settings">
+          <legend>Grid size, in cells</legend>
+          <label for="width">Width</label>
+          <input id="width" type="number" inputmode="numeric" />
+          <label for="height">Height</label>
+          <input id="height" type="number" inputmode="numeric" />
         </fieldset>
 
         <fieldset class="settings">
@@ -45,29 +63,27 @@
           <input id="speed" type="number" inputmode="numeric" />
         </fieldset>
 
-        <fieldset class="settings">
-          <legend>Grid size, in cells</legend>
-          <label for="width">Width</label>
-          <input id="width" type="number" inputmode="numeric" />
-          <label for="height">Height</label>
-          <input id="height" type="number" inputmode="numeric" />
+        <fieldset class="palette">
+          <legend>Patterns</legend>
+          <p class="hint">Drag one onto the grid, or pick one and click a cell.</p>
+          <ul id="patterns" class="patterns"></ul>
         </fieldset>
+      </div>
 
-        <fieldset class="cells-text">
-          <legend>Cells as text</legend>
-          <label for="cells-box" class="hint"
-            >One <code>(x, y)</code> per line, as the convey command reads them.</label
-          >
-          <textarea id="cells-box" rows="6" spellcheck="false"></textarea>
-          <input id="cells-file" type="file" accept=".txt,text/plain" hidden />
-          <div class="buttons">
-            <button type="button" id="open-file" class="quiet">Open file</button>
-            <button type="button" id="load" class="quiet">Load</button>
-            <button type="button" id="save" class="quiet">Save</button>
-            <button type="button" id="download" class="quiet">Download</button>
-          </div>
-        </fieldset>
+      <div class="sheet" id="sheet">
+        <div class="paper">
+          <canvas
+            id="grid"
+            role="img"
+            aria-label="The grid. Click a cell to switch it, or drag to paint cells."
+          ></canvas>
+          <p id="empty-hint" class="empty-hint" hidden>
+            Draw cells here, or drag in a pattern. Then press Go.
+          </p>
+        </div>
+      </div>
 
+      <div class="notes">
         <p id="edge-notice" class="notice" role="status" hidden>
           The pattern reached the edge of the grid. Births outside it are left out, so
           from here on the convey command, whose grid is far larger, may give a different

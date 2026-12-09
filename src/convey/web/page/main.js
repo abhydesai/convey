@@ -38,6 +38,9 @@ function byId(id) {
 }
 
 const sheet = byId("sheet");
+const layout = /** @type {HTMLElement} */ (sheet.parentElement);
+// The width, the same as in page.css, under which the rail moves below the grid.
+const RAIL_BELOW = "(max-width: 62rem)";
 const canvas = /** @type {HTMLCanvasElement} */ (byId("grid"));
 const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
 const buttons = {
@@ -74,6 +77,7 @@ const loop = createRunLoop({
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   stopped: (error) => {
     if (error) message.textContent = `The run stopped: ${reason(error)}`;
+    else if (state.cells.size === 0) message.textContent = noCellsLeft();
     show(state);
   },
 });
@@ -85,6 +89,12 @@ let dragPointer = 0;
 let dragAlive = false;
 let lastCell = [0, 0];
 let lastInside = false;
+
+/** Return why a run ended, or did not start, with no cell alive. */
+function noCellsLeft() {
+  if (state.generation === 0) return "There are no alive cells to run.";
+  return `The run stopped at generation ${state.generation}: no cell is left alive.`;
+}
 
 /** Return the grid colours from the page's stylesheet, light or dark. */
 function colors() {
@@ -104,10 +114,13 @@ function reason(error) {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Fit the canvas to the room the sheet gives it and draw the cells. */
+/** Fit the canvas to the room the window leaves beside the rail and draw the cells.
+ * The sheet's column is as wide as the canvas, so the room is measured from the
+ * window, not from the sheet. */
 function draw() {
   const style = getComputedStyle(sheet);
-  const roomWidth = sheet.clientWidth - parseFloat(style.paddingInline) * 2;
+  const beside = matchMedia(RAIL_BELOW).matches ? 0 : byId("rail").offsetWidth;
+  const roomWidth = layout.clientWidth - beside - parseFloat(style.paddingInline) * 2;
   const roomHeight = sheet.clientHeight - parseFloat(style.paddingBlock) * 2;
   fit = fitGrid(state.width, state.height, roomWidth, roomHeight);
   const ratio = window.devicePixelRatio || 1;
@@ -162,6 +175,8 @@ function show(next) {
   palette?.setEnabled(!running);
   cellsText?.setEnabled(!running);
   byId("edge-notice").hidden = !state.bornOutside;
+  // An empty grid at generation 0 says how to start.
+  byId("empty-hint").hidden = state.cells.size > 0 || state.generation > 0;
 }
 
 /** Return the cell under a pointer event, or null when it is outside the grid. */
@@ -352,7 +367,7 @@ async function start() {
   buttons.go.addEventListener("click", goOrPause);
   buttons.reset.addEventListener("click", () => stopAndShow(resetToStart));
   buttons.clear.addEventListener("click", () => stopAndShow(clearCells));
-  new ResizeObserver(() => show(state)).observe(sheet);
+  new ResizeObserver(() => show(state)).observe(layout);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =>
     show(state),
   );

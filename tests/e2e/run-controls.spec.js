@@ -167,3 +167,16 @@ test("a drag started before Go stops painting once the run starts", async ({ pag
   expect(painted).toEqual([]);
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
+
+test("a run stops at the generation where no cell is left alive", async ({ page }) => {
+  await page.getByRole("button", { name: "Clear" }).click();
+  // One cell alone has no neighbours, so it dies in the first generation.
+  await clickCell(page, 4, 5);
+  await setInput(page, "speed", "60");
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page.locator("#message")).toHaveText(
+    "The run stopped at generation 1: no cell is left alive.",
+  );
+  await expect(page.locator("#generation-counter")).toHaveText("1 of 100");
+  await expect(page.getByRole("button", { name: "Go", exact: true })).toBeEnabled();
+});

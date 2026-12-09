@@ -9,6 +9,11 @@ test.beforeEach(async ({ page }) => {
   // Step is enabled once the page has its setup from the server and has drawn the grid.
   await expect(page.getByRole("button", { name: "Step" })).toBeEnabled();
   await expect(page.locator("#generation-counter")).toHaveText("0 of 100");
+  // These tests use cells up to 99, so the grid is made 100 by 100.
+  for (const id of ["width", "height"]) {
+    await page.locator(`#${id}`).fill("100");
+    await page.locator(`#${id}`).press("Enter");
+  }
 });
 
 test("a click switches a cell between alive and dead", async ({ page }) => {

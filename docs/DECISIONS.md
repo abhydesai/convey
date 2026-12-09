@@ -138,3 +138,21 @@ built.
 
 - Why: it saves a click, and the text stays in the box to edit and load again.
 - Rejected or not built: an Open file that only fills the box, leaving Load to the user.
+
+### 2026-12-08: The page has a bar on top and a rail on the left, and is no wider than its content
+
+- Why: the first layout put every control in one column beside the grid. The column
+  was taller than the window, so the size inputs and the cells text were out of sight,
+  and a band beside the grid stayed empty. The user asked for a better layout, for the
+  buttons to sit over the grid, and for the page's width to be limited.
+- Rejected or not built: a page that opens with a pattern on the grid. An empty grid
+  shows a line on how to start instead.
+
+### 2026-12-08: A run stops when no cell is left alive, and the grid opens at 50 by 50
+
+- Why: the user's choices. Once no cell is alive every later generation is empty, so
+  running on to N shows nothing. Each pattern in the palette also carries a note on
+  what it does, since a pattern that never changes looked like a page that did not
+  work.
+- Rejected or not built: a grid that opens at 100 by 100, as the first version did.
+

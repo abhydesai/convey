@@ -229,6 +229,31 @@ describe("run loop", () => {
     expect(loop.isRunning()).toBe(false);
   });
 
+  it("the run ends at the generation where no cell is left alive", async () => {
+    const page = fakePage(0, 10);
+    const loop = createRunLoop(page);
+    loop.go();
+    await settle();
+    page.requests[0].answer({ cells: [[2, 2]], born_outside: false });
+    await settle();
+    page.requests[1].answer({ cells: [], born_outside: false });
+    await settle();
+    expect(page.requests).toHaveLength(2);
+    expect(page.current().generation).toBe(2);
+    expect(page.sleeps).toHaveLength(1);
+    expect(page.stops).toEqual([undefined]);
+    expect(loop.isRunning()).toBe(false);
+  });
+
+  it("Go on a grid with no alive cells sends nothing", async () => {
+    const page = fakePage(0, 10);
+    page.edit((state) => toggleCell(state, 1, 1));
+    const loop = createRunLoop(page);
+    await loop.go();
+    expect(page.requests).toHaveLength(0);
+    expect(page.stops).toEqual([undefined]);
+  });
+
   it("Go while running starts no second run", async () => {
     const page = fakePage(0, 2);
     const loop = createRunLoop(page);

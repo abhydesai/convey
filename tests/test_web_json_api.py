@@ -15,7 +15,7 @@ GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
 
 def test_setup_holds_the_limits_and_the_patterns_in_palette_order() -> None:
     answer = json_api.answer_setup()
-    assert answer["limits"]["width"] == {"smallest": 10, "largest": 500, "start": 100}
+    assert answer["limits"]["width"] == {"smallest": 10, "largest": 500, "start": 50}
     assert [p["name"] for p in answer["patterns"]] == list(PATTERNS)
     block = answer["patterns"][0]["cells"]
     assert block == [[0, 0], [0, 1], [1, 0], [1, 1]]
