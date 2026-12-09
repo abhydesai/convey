@@ -101,10 +101,6 @@ h1 {
   gap: 0.5rem;
 }
 
-.cells-panel .buttons {
-  flex-wrap: wrap;
-}
-
 /* The counters keep the room of their longest text, one over the other, so the bar's
    line is the same length at every generation. */
 .counters {
@@ -196,6 +192,7 @@ button:disabled {
 }
 
 .cells-panel .buttons {
+  flex-wrap: wrap;
   margin-top: 0.6rem;
 }
 

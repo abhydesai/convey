@@ -1,10 +1,10 @@
 // The cells text and the edge notice in a browser: the page's text matches what the
-// conway command prints, bad text shows the command's message, and a glider run into
-// the edge shows the notice.
+// conway command prints, bad text shows the command's message until the next action,
+// the saves write files, and a glider run into the edge shows the notice.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { shownCells } from "./canvas-cells.js";
+import { clickCell, shownCells } from "./canvas-cells.js";
 
 const glider = "(10, 11)\n(11, 12)\n(12, 10)\n(12, 11)\n(12, 12)\n";
 
@@ -14,10 +14,10 @@ async function setInput(page, id, value) {
   await page.locator(`#${id}`).press("Enter");
 }
 
-/** Put the text in the box and load it. */
-async function loadText(page, text) {
+/** Put the text in the box and apply it to the grid. */
+async function applyText(page, text) {
   await page.getByLabel(/per line/).fill(text);
-  await page.getByRole("button", { name: "Load", exact: true }).click();
+  await page.getByRole("button", { name: "Apply to grid" }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -32,16 +32,15 @@ test.beforeEach(async ({ page }) => {
   }
 });
 
-test("a loaded glider run to N of 8 saves what conway --generations 8 prints", async ({
+test("after a run to N of 8 the box shows what conway --generations 8 prints", async ({
   page,
 }) => {
-  await loadText(page, glider);
+  await applyText(page, glider);
   await expect(page.locator("#alive-counter")).toHaveText("5");
   await setInput(page, "generations", "8");
   await setInput(page, "speed", "60");
   await page.getByRole("button", { name: "Go", exact: true }).click();
   await expect(page.locator("#generation-counter")).toHaveText("8 of 8");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
   const printed = execFileSync("uv", ["run", "conway", "--generations", "8"], {
     input: glider,
     encoding: "utf8",
@@ -49,13 +48,13 @@ test("a loaded glider run to N of 8 saves what conway --generations 8 prints", a
   await expect(page.getByLabel(/per line/)).toHaveValue(printed);
 });
 
-test("bad text shows the command's message and loads nothing", async ({ page }) => {
-  await loadText(page, "(1, 2)\nnot a cell\n");
+test("bad text shows the command's message and changes no cells", async ({ page }) => {
+  await applyText(page, "(1, 2)\nnot a cell\n");
   await expect(page.locator("#cells-message")).toContainText(
     "line 2: not a cell in the (x, y) form: not a cell",
   );
   await expect(page.locator("#alive-counter")).toHaveText("0");
-  await loadText(page, "(1, 2)\n(100, 3)\n");
+  await applyText(page, "(1, 2)\n(100, 3)\n");
   await expect(page.locator("#cells-message")).toContainText(
     "(100, 3) is outside the grid",
   );
@@ -66,7 +65,7 @@ test("on a small screen the open panel does not cover its own message", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 480 });
-  await loadText(page, "(1, 2)\nnot a cell\n");
+  await applyText(page, "(1, 2)\nnot a cell\n");
   const note = page.locator("#cells-message");
   await expect(note).toContainText("not a cell in the (x, y) form");
   await note.scrollIntoViewIfNeeded();
@@ -81,7 +80,7 @@ test("on a small screen the open panel does not cover its own message", async ({
 test("a glider run into the edge shows the notice, and Reset hides it", async ({
   page,
 }) => {
-  await loadText(page, "(95, 96)\n(96, 97)\n(97, 95)\n(97, 96)\n(97, 97)\n");
+  await applyText(page, "(95, 96)\n(96, 97)\n(97, 95)\n(97, 96)\n(97, 97)\n");
   await expect(page.locator("#alive-counter")).toHaveText("5");
   await expect(page.locator("#edge-notice")).toBeHidden();
   await setInput(page, "generations", "20");
@@ -93,15 +92,33 @@ test("a glider run into the edge shows the notice, and Reset hides it", async ({
   await expect(page.locator("#edge-notice")).toBeHidden();
 });
 
-test("Download saves the box as cells.txt, and Open file loads a file", async ({
+/** Click the button and return the name and the text of the file it saves. */
+async function savedFile(page, button) {
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: button }).click();
+  const download = await downloading;
+  const text = readFileSync(await download.path(), "utf8");
+  return { name: download.suggestedFilename(), text };
+}
+
+test("after a step, the saves have the cells shown and the starting cells", async ({
   page,
 }) => {
-  await page.getByLabel(/per line/).fill(glider);
-  const downloading = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download" }).click();
-  const download = await downloading;
-  expect(download.suggestedFilename()).toBe("cells.txt");
-  expect(readFileSync(await download.path(), "utf8")).toBe(glider);
+  await applyText(page, "(4, 5)\n(5, 5)\n(6, 5)\n");
+  await expect(page.locator("#alive-counter")).toHaveText("3");
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator("#generation-counter")).toHaveText(/^1 of/);
+  expect(await savedFile(page, "Save file")).toEqual({
+    name: "cells.txt",
+    text: "(5, 4)\n(5, 5)\n(5, 6)\n",
+  });
+  expect(await savedFile(page, "Save starting cells")).toEqual({
+    name: "cells-start.txt",
+    text: "(4, 5)\n(5, 5)\n(6, 5)\n",
+  });
+});
+
+test("Open file puts the file's cells on the grid", async ({ page }) => {
   await page.locator("#cells-file").setInputFiles({
     name: "blinker.txt",
     mimeType: "text/plain",
@@ -114,3 +131,26 @@ test("Download saves the box as cells.txt, and Open file loads a file", async ({
     [6, 5],
   ]);
 });
+
+const click = (name) => (page) => page.getByRole("button", { name, exact: true }).click();
+const actions = {
+  Clear: click("Clear"),
+  Reset: click("Reset"),
+  Step: click("Step"),
+  Go: click("Go"),
+  "a drawn cell": (page) => clickCell(page, 3, 90),
+  "a placed pattern": async (page) => {
+    await click("Block")(page);
+    await clickCell(page, 3, 90);
+  },
+  "a new width": (page) => setInput(page, "width", "90"),
+  "closing the panel": (page) => page.getByText("Cells as text").click(),
+};
+for (const [name, act] of Object.entries(actions)) {
+  test(`a refused text's message is cleared by ${name}`, async ({ page }) => {
+    await applyText(page, "not a cell");
+    await expect(page.locator("#cells-message")).toContainText("not a cell");
+    await act(page);
+    await expect(page.locator("#cells-message")).toBeEmpty();
+  });
+}
