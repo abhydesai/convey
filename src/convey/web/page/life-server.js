@@ -1,4 +1,5 @@
-// The page's requests to the server: the setup, and the next generation for now.
+// The page's requests to the server: the setup, the next generation, and reading and
+// writing cells text.
 
 // A failed request is turned into an Error carrying the server's own message when the
 // answer is JSON with an "error", and a plain one otherwise. This covers the normal
@@ -39,4 +40,15 @@ export function fetchSetup() {
 // { cells, born_outside }.
 export function fetchNextGeneration(width, height, cells) {
   return request("/api/next-generation", { width, height, cells });
+}
+
+// Return the cells of text in the command's `(x, y)` form, read by the server for a
+// grid of the given size, as { cells }.
+export function fetchReadCells(width, height, text) {
+  return request("/api/read-cells", { width, height, text });
+}
+
+// Return the cells as text in the command's form, sorted by x and then y, as { text }.
+export function fetchWriteCells(cells) {
+  return request("/api/write-cells", { cells });
 }

@@ -246,6 +246,42 @@ input {
   outline-offset: 2px;
 }
 
+.cells-text {
+  display: grid;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cells-text legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.cells-text .buttons {
+  margin: 0.6rem 0 0;
+}
+
+textarea {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  resize: vertical;
+}
+
+/* The edge notice reads as a margin note on the sheet, not as an error. */
+.notice {
+  margin: 1.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--focus);
+  background: var(--paper);
+}
+
 .message {
   min-height: 3em;
   margin: 1.5rem 0 0;

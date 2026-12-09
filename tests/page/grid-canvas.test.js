@@ -153,4 +153,21 @@ describe("grid canvas", () => {
     ]);
     expect(dashes).toEqual([[], [], [3.3333333333333335], []]);
   });
+
+  it("an outline on cells too small for a line inside them fills each cell", () => {
+    const fills = [];
+    const context = {
+      fillStyle: "",
+      setTransform: () => {},
+      fillRect: (...args) => fills.push([context.fillStyle, ...args]),
+    };
+    const fit = fitGrid(500, 500, 500, 500);
+    const colors = { fits: "blue", misfits: "red" };
+    drawOutline(context, fit, [[3, 4]], true, colors, 1);
+    drawOutline(context, fit, [[3, 4]], false, colors, 1);
+    expect(fills).toEqual([
+      ["blue", 3, 4, 1, 1],
+      ["red", 3, 4, 1, 1],
+    ]);
+  });
 });

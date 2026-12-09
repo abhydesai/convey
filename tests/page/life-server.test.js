@@ -2,7 +2,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchNextGeneration,
+  fetchReadCells,
   fetchSetup,
+  fetchWriteCells,
 } from "../../src/convey/web/page/life-server.js";
 
 /** Replace fetch with one that answers every request with the status and body. */
@@ -55,5 +57,19 @@ describe("life server", () => {
       throw new TypeError("Failed to fetch");
     });
     await expect(fetchSetup()).rejects.toThrow("did not answer");
+  });
+
+  it("posts text to read cells and cells to write text", async () => {
+    const fake = answerWith(200, JSON.stringify({ cells: [[1, 2]] }));
+    expect(await fetchReadCells(10, 12, "(1, 2)")).toEqual({ cells: [[1, 2]] });
+    answerWith(200, JSON.stringify({ text: "(1, 2)\n" }));
+    expect(await fetchWriteCells([[1, 2]])).toEqual({ text: "(1, 2)\n" });
+    const [path, options] = /** @type {any} */ (fake.mock.calls[0]);
+    expect(path).toBe("/api/read-cells");
+    expect(JSON.parse(String(options.body))).toEqual({
+      width: 10,
+      height: 12,
+      text: "(1, 2)",
+    });
   });
 });
