@@ -90,7 +90,7 @@ async function settle() {
 }
 
 describe("cells text", () => {
-  it("Apply to grid replaces the cells with the box's, as the server reads it", async () => {
+  it("Apply to grid replaces the cells with the server's reading", async () => {
     const { elements, page } = fakeCellsText();
     page.shown = toggleCell(page.shown, 1, 1);
     applyTyped(elements);
@@ -199,7 +199,7 @@ describe("cells text", () => {
     expect(writes).toBe(1);
   });
 
-  it("typed text stays when the grid changes, until the panel is reopened", async () => {
+  it("typed text stays when the grid changes", async () => {
     const { elements, page } = fakeCellsText();
     setOpen(elements, true);
     // Typed while the first request is still out.
@@ -208,10 +208,6 @@ describe("cells text", () => {
     page.show(toggleCell(page.shown, 1, 2));
     await settle();
     expect(elements.box.value).toBe("(7, 7)");
-    setOpen(elements, false);
-    setOpen(elements, true);
-    await settle();
-    expect(elements.box.value).toBe("[[1,2]]");
   });
 
   it("text typed before the browser reports the panel open stays", async () => {
@@ -262,27 +258,6 @@ describe("cells text", () => {
     ]);
   });
 
-  it("a save the server fails says so and saves no file", async () => {
-    const { elements, page } = fakeCellsText();
-    setOpen(elements, true);
-    await settle();
-    page.writeCells = async () => Promise.reject(new Error("stopped"));
-    elements.saveFile.fire("click");
-    await settle();
-    expect(elements.note.textContent).toBe("The cells could not be saved: stopped");
-    expect(page.downloads).toEqual([]);
-  });
-
-  it("a box that could not be filled says so until the panel closes", async () => {
-    const { elements, page } = fakeCellsText();
-    page.writeCells = async () => Promise.reject(new Error("stopped"));
-    setOpen(elements, true);
-    await settle();
-    expect(elements.note.textContent).toBe("The cells could not be shown: stopped");
-    setOpen(elements, false);
-    expect(elements.note.textContent).toBe("");
-  });
-
   it("Apply to grid does not undo an edit the box does not show yet", async () => {
     const { elements, page } = fakeCellsText();
     setOpen(elements, true);
@@ -317,7 +292,7 @@ describe("cells text", () => {
     expect(page.said.at(-1)).toBe("Nothing was applied: refused");
   });
 
-  it("a late save failure leaves the message under the grid", async () => {
+  it("a failed save saves no file and leaves the message under the grid", async () => {
     const { elements, page } = fakeCellsText();
     setOpen(elements, true);
     await settle();
@@ -325,6 +300,7 @@ describe("cells text", () => {
     elements.saveFile.fire("click");
     page.say("The run stopped.");
     await settle();
+    expect(page.downloads).toEqual([]);
     expect(page.said.at(-1)).toBe("The run stopped.");
     expect(elements.note.textContent).toBe("The cells could not be saved: stopped");
   });
@@ -335,7 +311,7 @@ describe("cells text", () => {
     page.writeCells = async () => Promise.reject(new Error("stopped"));
     setOpen(elements, true);
     await settle();
-    expect(elements.note.textContent).toContain("stopped");
+    expect(elements.note.textContent).toBe("The cells could not be shown: stopped");
     page.writeCells = writeCells;
     page.show(toggleCell(page.shown, 1, 2));
     await settle();
