@@ -86,15 +86,18 @@ cell that fits. There is no zooming or panning.
   form, sorted by x and then y. It is filled when the panel opens and again when the
   grid changes; during a run, when the run pauses or ends. Text typed or pasted into it
   stays until it is applied or the panel is closed and opened again. "Apply to grid"
-  replaces the grid's cells with the box's. "Open file" reads a file into the box and
-  applies it. A line that is not a cell shows the command's own message with its line
-  number, and the grid does not change. Text with any cell outside the grid is not
-  applied, with a message. "Save file" saves the cells on the grid as `cells.txt`, and
-  "Save starting cells" saves generation 0's cells as `cells-start.txt`; neither saves
-  text typed and not applied. The cells text's messages are written in its panel, which
-  would cover the grid's foot on a small screen. They stay while the text is corrected,
-  until the next button, change to the grid or setting, or until the panel is closed. An
-  apply, a file or a save that fails after that says so under the grid.
+  replaces the grid's cells with the box's. It is disabled during a run, and until the
+  box shows the grid's newest cells or the user has typed. "Open file" reads a file into
+  the box and applies it. If the user types, opens another file or presses "Apply to
+  grid" before the read ends, the file is dropped. A line that is not a cell shows the
+  command's own message with its line number, and the grid does not change. Text with
+  any cell outside the grid is not applied, with a message. "Save file" saves the cells
+  on the grid as `cells.txt`, and "Save starting cells" saves generation 0's cells as
+  `cells-start.txt`; neither saves text typed and not applied. The cells text's messages
+  are written in its panel, which would cover the grid's foot on a small screen. They
+  stay while the text is corrected, until the next button, change to the grid or
+  setting, or until the panel is closed. An apply, a file or a save that fails after
+  that says so under the grid.
 - **Edge notice.** From the first generation in which a birth outside the grid was
   left out, the page says that the pattern reached the edge and that the command,
   whose grid is far larger, may give a different result from there on.

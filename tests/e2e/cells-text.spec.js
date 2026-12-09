@@ -132,6 +132,27 @@ test("Open file puts the file's cells on the grid", async ({ page }) => {
   ]);
 });
 
+test("Apply to grid is disabled until the box is filled or typed in", async ({
+  page,
+}) => {
+  const apply = page.getByRole("button", { name: "Apply to grid" });
+  await expect(apply).toBeEnabled();
+  // The request to fill the box after the edit is never answered.
+  await page.route("**/api/write-cells", () => {});
+  await clickCell(page, 3, 90);
+  await expect(apply).toBeDisabled();
+  await page.getByLabel(/per line/).fill("(4, 5)\n(5, 5)\n");
+  await apply.click();
+  await expect(page.locator("#alive-counter")).toHaveText("2");
+});
+
+test("Apply to grid is disabled before the page has started", async ({ page }) => {
+  await page.route("**/api/setup", () => {});
+  await page.goto("/");
+  await page.getByText("Cells as text").click();
+  await expect(page.getByRole("button", { name: "Apply to grid" })).toBeDisabled();
+});
+
 const click = (name) => (page) => page.getByRole("button", { name, exact: true }).click();
 const actions = {
   Clear: click("Clear"),
