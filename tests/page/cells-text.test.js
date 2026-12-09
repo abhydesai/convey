@@ -50,6 +50,7 @@ function fakeCellsText({ open = false, text = "" } = {}) {
     // As main.js does, showing a state tells the controls.
     show: (next) => {
       page.shown = next;
+      controls.setEnabled(page.editing);
       controls.refresh();
     },
     // As main.js does, a message under the grid, or none, clears the panel's.
@@ -82,6 +83,15 @@ function type(elements, text) {
 function applyTyped(elements) {
   type(elements, "(2, 3)");
   elements.apply.fire("click");
+}
+
+/** Choose a file whose read ends when told; return the functions that end it. */
+function chooseSlowFile(elements) {
+  const reads = [];
+  const text = () => new Promise((resolve, reject) => reads.push({ resolve, reject }));
+  elements.file.files = [{ text }];
+  elements.file.fire("change");
+  return reads[0];
 }
 
 /** Let the controls' awaits run. */
@@ -383,5 +393,84 @@ describe("cells text", () => {
     page.answers[1].resolve({ cells: [[7, 7]] });
     await settle();
     expect(cellList(page.shown)).toEqual([[7, 7]]);
+  });
+
+  it("a file read that ends after a later file's is dropped", async () => {
+    const { elements, page } = fakeCellsText();
+    const first = chooseSlowFile(elements);
+    const second = chooseSlowFile(elements);
+    second.resolve("(2, 2)");
+    await settle();
+    first.resolve("(1, 1)");
+    await settle();
+    expect(elements.box.value).toBe("(2, 2)");
+    expect(page.answers).toHaveLength(1);
+  });
+
+  it("a file read that ends after the user has typed is dropped", async () => {
+    const { elements, page } = fakeCellsText();
+    const read = chooseSlowFile(elements);
+    type(elements, "(7, 7)");
+    read.resolve("(1, 1)");
+    await settle();
+    expect(elements.box.value).toBe("(7, 7)");
+    expect(page.answers).toHaveLength(0);
+  });
+
+  it("a file read that ends after an Apply is dropped", async () => {
+    const { elements, page } = fakeCellsText();
+    setOpen(elements, true);
+    await settle();
+    const read = chooseSlowFile(elements);
+    elements.apply.fire("click");
+    read.resolve("(1, 1)");
+    await settle();
+    expect(elements.box.value).toBe("[]");
+    expect(page.answers).toHaveLength(1);
+  });
+
+  it("a dropped file read that fails shows no message", async () => {
+    const { elements } = fakeCellsText();
+    setOpen(elements, true);
+    const read = chooseSlowFile(elements);
+    type(elements, "(7, 7)");
+    read.reject(new Error("gone"));
+    await settle();
+    expect(elements.note.textContent).toBe("");
+  });
+
+  it("Apply to grid is disabled until the box shows the grid's cells", async () => {
+    const { elements, page } = fakeCellsText();
+    page.show(page.shown);
+    setOpen(elements, true);
+    expect(elements.apply.disabled).toBe(true);
+    await settle();
+    expect(elements.apply.disabled).toBe(false);
+    page.show(toggleCell(page.shown, 1, 2));
+    expect(elements.apply.disabled).toBe(true);
+    await settle();
+    expect(elements.apply.disabled).toBe(false);
+  });
+
+  it("after a failed fill Apply to grid is disabled until the user types", async () => {
+    const { elements, page } = fakeCellsText();
+    page.writeCells = async () => Promise.reject(new Error("stopped"));
+    page.show(page.shown);
+    setOpen(elements, true);
+    await settle();
+    expect(elements.apply.disabled).toBe(true);
+    type(elements, "(7, 7)");
+    expect(elements.apply.disabled).toBe(false);
+  });
+
+  it("typing during a run leaves Apply to grid disabled until the run ends", () => {
+    const { elements, page } = fakeCellsText();
+    page.editing = false;
+    page.show(page.shown);
+    type(elements, "(7, 7)");
+    expect(elements.apply.disabled).toBe(true);
+    page.editing = true;
+    page.show(page.shown);
+    expect(elements.apply.disabled).toBe(false);
   });
 });

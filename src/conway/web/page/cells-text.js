@@ -47,6 +47,9 @@ export function createCellsText(elements, page) {
   let filling = false;
   // Counts the Applies sent, so only the newest one's answer is shown.
   let appliesSent = 0;
+  // Counts the user's inputs to the box (typing, a file chosen, an Apply), so a file
+  // read that ends after a newer one is dropped.
+  let inputsMade = 0;
 
   /** Say what failed: in the panel, leaving the message under the grid, which may say
    * why a run stopped, or under the grid when the panel is closed. */
@@ -55,10 +58,23 @@ export function createCellsText(elements, page) {
     else page.say(text);
   }
 
+  /** Return whether the box may be applied: no run is going, and it holds the user's
+   * text or the newest cells. Applying older cells would undo the last change. */
+  function canApply() {
+    return page.editable() && (typed || filledVersion === page.state().version);
+  }
+
+  /** Enable Apply to grid only when a click on it would do something. */
+  function updateApply() {
+    apply.disabled = !canApply();
+  }
+
   /** Keep the user's text in the box until it is applied or the panel closes. */
   function keepText() {
+    inputsMade++;
     typed = true;
     filledVersion = null;
+    updateApply();
   }
 
   /** Return whether the box should be filled with the cells on the grid. */
@@ -80,6 +96,7 @@ export function createCellsText(elements, page) {
         if (!typed && current) {
           box.value = text;
           filledVersion = sent.version;
+          updateApply();
         }
         if (note.textContent.startsWith(NOT_SHOWN)) note.textContent = "";
       } catch (error) {
@@ -97,6 +114,7 @@ export function createCellsText(elements, page) {
       if (outOfDate()) fillBox();
     } else {
       typed = false;
+      updateApply();
       note.textContent = "";
     }
   }
@@ -112,10 +130,9 @@ export function createCellsText(elements, page) {
    * The new cells go on the state shown when the answer arrives, so a change to N made
    * meanwhile stays. */
   async function applyText() {
-    if (!page.editable()) return;
+    if (!canApply()) return;
+    inputsMade++;
     const sent = page.state();
-    // Until the box shows the newest cells, applying it would undo the last change.
-    if (!typed && filledVersion !== sent.version) return;
     const text = box.value;
     const thisApply = ++appliesSent;
     page.say("");
@@ -131,17 +148,22 @@ export function createCellsText(elements, page) {
     }
   }
 
-  /** Read the chosen file into the box and apply it. */
+  /** Read the chosen file into the box and apply it, unless the user has typed, chosen
+   * another file or pressed Apply to grid before the read ends. */
   async function openFile() {
     const chosen = file.files?.[0];
     if (!chosen) return;
     // Cleared now, so choosing the same file again later fires another change.
     file.value = "";
+    const thisInput = ++inputsMade;
     page.say("");
     try {
-      box.value = await chosen.text();
+      const text = await chosen.text();
+      if (thisInput !== inputsMade) return;
+      box.value = text;
     } catch (error) {
-      sayFailure(`The file could not be read: ${reason(error)}`);
+      if (thisInput === inputsMade)
+        sayFailure(`The file could not be read: ${reason(error)}`);
       return;
     }
     keepText();
@@ -167,10 +189,10 @@ export function createCellsText(elements, page) {
   saveStart.addEventListener("click", () => save("cells-start.txt", page.state().start));
 
   return {
-    /** Allow Open file and Apply to grid, or not, as while a run is going. */
+    /** Allow Open file, or not, as while a run is going, and update Apply to grid. */
     setEnabled(enabled) {
       open.disabled = !enabled;
-      apply.disabled = !enabled;
+      updateApply();
     },
     /** Bring the box up to date with the grid, unless a run is going. */
     refresh() {
