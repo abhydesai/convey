@@ -66,14 +66,14 @@ built.
   agent-repo-template version 2026-12-06.1.
 - Rejected or not built: none was declined.
 
-### 2026-12-08: The conway command holds no keys and calls no paid services
+### 2026-12-08: The convey command holds no keys and calls no paid services
 
 - Why: the user's answer when the project started. The command runs on the user's
   machine with the standard library only.
 - Rejected or not built: none. The review of each pull request calls paid model APIs,
   as `CONTRIBUTING.md` says; that is the maintainer's tool, not part of the command.
 
-### 2026-12-08: conway gets a web page, served by a second command, on a grid of limited size
+### 2026-12-08: convey gets a web page, served by a second command, on a grid of limited size
 
 - Why: the user wants to draw starting cells and watch the generations play. The page's
   grid has a width and a height set separately, each from 10 to 500 cells, and cells
@@ -169,3 +169,10 @@ built.
 
 - Why: the user's choice. The page does not need to support every screen size.
 - Rejected or not built: a layout for every window size.
+
+### 2026-12-08: convey is renamed conway
+
+- Why: the user's choice. "convey" next to "Conway's Game of Life" reads as a
+  misspelling. The package is `conway`, the commands are `conway` and `conway-web`, and
+  the repo is `abhydesai/conway`. The entries above keep the old name.
+- Rejected or not built: keeping the name convey.
