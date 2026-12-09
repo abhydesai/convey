@@ -38,8 +38,9 @@ export function downloadText(name, text) {
 export function createCellsText(elements, page) {
   const { panel, box, file, open, apply, saveFile, saveStart, note } = elements;
 
-  // Whether the box holds text of the user's that is not on the grid.
-  let typed = false;
+  // Whether the box holds text of the user's that is not on the grid, perhaps typed
+  // before the page had started.
+  let typed = panel.open && box.value !== "";
   // The version of the cells the box shows, null when it shows none, and whether a
   // request to fill it is out.
   let filledVersion = null;
@@ -74,7 +75,9 @@ export function createCellsText(elements, page) {
       sent = page.state();
       try {
         const { text } = await page.writeCells(cellList(sent));
-        if (!typed) {
+        // Cells edited since are asked for again; a run's are not until it stops.
+        const current = page.state().version === sent.version || !page.editable();
+        if (!typed && current) {
           box.value = text;
           filledVersion = sent.version;
         }

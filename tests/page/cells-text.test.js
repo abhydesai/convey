@@ -25,15 +25,15 @@ function fakeElement() {
 }
 
 /** Return the controls with fake elements, a page and a server that answers when told. */
-function fakeCellsText() {
+function fakeCellsText({ open = false, text = "" } = {}) {
   const elements = {
-    box: fakeElement(),
+    box: { ...fakeElement(), value: text },
     file: fakeElement(),
     open: fakeElement(),
     apply: fakeElement(),
     saveFile: fakeElement(),
     saveStart: fakeElement(),
-    panel: { ...fakeElement(), open: false },
+    panel: { ...fakeElement(), open },
     note: { textContent: "" },
   };
   // Arrays made outside the object literal hold any value for the type checker.
@@ -157,7 +157,7 @@ describe("cells text", () => {
   it("the box waits for a run to pause or end before it shows the cells", async () => {
     const { elements, page } = fakeCellsText();
     setOpen(elements, true);
-    await settle();
+    // The run starts while the first request is still out.
     page.editing = false;
     page.show(applyGeneration(page.shown, [[5, 5]], false));
     await settle();
@@ -183,20 +183,10 @@ describe("cells text", () => {
     writes[0]();
     await settle();
     expect(writes).toHaveLength(2);
+    expect(elements.box.value).toBe("");
     writes[1]();
     await settle();
     expect(elements.box.value).toBe("[[1,1],[2,2]]");
-  });
-
-  it("a request out when a run starts is not followed by more during it", async () => {
-    const { elements, page } = fakeCellsText();
-    let writes = 0;
-    page.writeCells = async () => ({ text: String(++writes) });
-    setOpen(elements, true);
-    page.editing = false;
-    page.show(applyGeneration(page.shown, [[5, 5]], false));
-    await settle();
-    expect(writes).toBe(1);
   });
 
   it("typed text stays when the grid changes", async () => {
@@ -215,6 +205,13 @@ describe("cells text", () => {
     elements.panel.open = true;
     type(elements, "(7, 7)");
     elements.panel.fire("toggle");
+    await settle();
+    expect(elements.box.value).toBe("(7, 7)");
+  });
+
+  it("text typed before the page has started stays", async () => {
+    const { elements, controls } = fakeCellsText({ open: true, text: "(7, 7)" });
+    controls.refresh();
     await settle();
     expect(elements.box.value).toBe("(7, 7)");
   });
@@ -270,17 +267,6 @@ describe("cells text", () => {
     expect(page.answers).toHaveLength(1);
   });
 
-  it("Apply to grid does not use a box that could not be filled", async () => {
-    const { elements, page } = fakeCellsText();
-    setOpen(elements, true);
-    await settle();
-    page.writeCells = async () => Promise.reject(new Error("stopped"));
-    page.show(toggleCell(page.shown, 1, 2));
-    await settle();
-    elements.apply.fire("click");
-    expect(page.answers).toHaveLength(0);
-  });
-
   it("a refusal after the panel has closed is shown under the grid", async () => {
     const { elements, page } = fakeCellsText();
     setOpen(elements, true);
@@ -312,6 +298,9 @@ describe("cells text", () => {
     setOpen(elements, true);
     await settle();
     expect(elements.note.textContent).toBe("The cells could not be shown: stopped");
+    // The box does not show the grid's cells, so it is not applied.
+    elements.apply.fire("click");
+    expect(page.answers).toHaveLength(0);
     page.writeCells = writeCells;
     page.show(toggleCell(page.shown, 1, 2));
     await settle();
