@@ -113,3 +113,27 @@ built.
 - Rejected or not built: a larger set with the toad, beacon, pulsar and lightweight
   spaceship.
 
+
+### 2026-12-08: On the page, an N below the generation shown is refused with a message
+
+- Why: the counter then never reads past N, as Step and Go stopping at N wants, and it
+  matches how a value outside the limits is refused.
+- Rejected or not built: accepting the lower N and ending the run there.
+
+### 2026-12-08: The write-cells request checks only that each cell is a pair of whole numbers
+
+- Why: the request carries no grid size, so a cell outside the grid cannot be checked,
+  and the page only saves cells already on its grid.
+- Rejected or not built: sending the grid's size with the request to check against it.
+
+### 2026-12-08: On the page, a picked pattern is placed once, then unpicked
+
+- Why: one placement per pick avoids an extra copy from a stray click. A pattern that
+  does not fit stays picked, so another cell can be tried. Escape or a second click on
+  the pattern unpicks it.
+- Rejected or not built: a pick that stays until it is unpicked.
+
+### 2026-12-08: On the page, Open file reads the file into the text box and loads it at once
+
+- Why: it saves a click, and the text stays in the box to edit and load again.
+- Rejected or not built: an Open file that only fills the box, leaving Load to the user.

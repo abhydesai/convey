@@ -17,3 +17,11 @@ Update it in the same change that adds or replaces a choice.
 - Packaging: `pyproject.toml` with the `convey` and `convey-web` commands, managed and
   run with uv.
 - Hosting: none. The program runs on the user's machine.
+- Web server: Python's standard `http.server`, `json` and `importlib.resources`, so the
+  package keeps having no runtime dependencies.
+- Web page: plain HTML, CSS and JavaScript modules, with no framework and no build step.
+  The package is installed from git on machines that may not have Node, so what is in
+  the repo has to be what is served.
+- Drawing the grid: one canvas. The largest grid has 250,000 cells, too many for an
+  element each.
+- Dragging patterns: the browser's own drag and drop, which needs no library.
